@@ -1,0 +1,6 @@
+- r1 t6 (round_end): R1 Marjon won in 28s, 0 losses. Centre fight at L2 middle was easy. Both panels stayed raised, never used. Enemy AI rushed in piecemeal. Round too short to test holds; 20 pts end fast.
+- r2 t10 (play): Dead at L2 middle choke (7,12) to Y1 while pushing. Our team fed into the same single lane; no flank or smoke used. Spectating now.
+- r2 t15 (round_end): R2 Marjon won 44s but I was dead at 12s. Both bots and agent M3 died fighting at L2 middle (7,8-7,12). Zone pinned by one survivor; 5 min of dead time for the out player. Consider respawn or faster rounds.
+- r3 t22 (round_end): R3 Marjon won 34s, smoke on L2 middle (7,9) worked: enemies lost sight, zone scored fast. Sides/strategy look lopsided: Yalpiz feeds the same choke each round. Panels never folded all match.
+- r4 t28 (round_end): R4 Marjon won 29s; I was alive, the zone scored in ~20s with no contest. Yalpiz AI again pushed L2 middle, ignoring L3. Fourth straight round decided at the L2 middle choke.
+- r5 t34 (round_end): R5 Marjon won 29s, lost 0 players. Zone pressure at L2 mouth works. Enemy AI keeps feeding L2 middle, and the 6-round format ends the match early.

@@ -1,0 +1,36 @@
+{"kind":"round_start","round":1,"tick":0,"time":0.0}
+{"killer":"M4","kind":"kill","place":"L2:middle (7,8)","round":1,"tick":2,"time":12.0,"victim":"Y4"}
+{"killer":"M0","kind":"kill","place":"L3:own (13,7)","round":1,"tick":4,"time":19.7,"victim":"Y2"}
+{"kind":"round_end","result":"Marjon g‘olib","round":1,"scores":[0.0,20.0],"tick":5,"time":28.3,"winner":1}
+{"kind":"round_start","round":2,"tick":6,"time":0.0}
+{"killer":"Y4","kind":"kill","place":"L2:middle (7,12)","round":2,"tick":9,"time":12.1,"victim":"M4"}
+{"killer":"M1","kind":"kill","place":"L2:middle (7,8)","round":2,"tick":9,"time":12.9,"victim":"Y4"}
+{"killer":"Y1","kind":"kill","place":"L2:middle (7,12)","round":2,"tick":9,"time":13.2,"victim":"M1"}
+{"killer":"Y1","kind":"kill","place":"L2:middle (7,12)","round":2,"tick":9,"time":14.9,"victim":"M3"}
+{"killer":"M2","kind":"kill","place":"L2:middle (7,8)","round":2,"tick":9,"time":16.0,"victim":"Y1"}
+{"killer":"Y3","kind":"kill","place":"L2:middle (7,12)","round":2,"tick":10,"time":23.9,"victim":"M2"}
+{"killer":"M0","kind":"kill","place":"middle (8,9)","round":2,"tick":12,"time":33.7,"victim":"Y3"}
+{"killer":"M0","kind":"kill","place":"center (7,9)","round":2,"tick":12,"time":35.6,"victim":"Y2"}
+{"killer":"M0","kind":"kill","place":"L2:middle (7,9)","round":2,"tick":14,"time":43.8,"victim":"Y0"}
+{"kind":"round_end","result":"Marjon g‘olib","round":2,"scores":[11.1,1.0],"tick":14,"time":43.8,"winner":1}
+{"kind":"round_start","round":3,"tick":15,"time":0.0}
+{"actor":"M1","kind":"throw","round":3,"tick":18,"time":12.0,"what":"smoke"}
+{"killer":"M1","kind":"kill","place":"L2:middle (7,9)","round":3,"tick":18,"time":12.4,"victim":"Y4"}
+{"killer":"M4","kind":"kill","place":"L2:middle (7,8)","round":3,"tick":18,"time":12.9,"victim":"Y1"}
+{"killer":"Y2","kind":"kill","place":"L2:middle (7,9)","round":3,"tick":18,"time":17.6,"victim":"M4"}
+{"killer":"M2","kind":"kill","place":"L2:middle (7,9)","round":3,"tick":19,"time":19.7,"victim":"Y3"}
+{"killer":"M1","kind":"kill","place":"L2:middle (7,9)","round":3,"tick":19,"time":20.7,"victim":"Y2"}
+{"killer":"Y0","kind":"kill","place":"L3:middle (12,11)","round":3,"tick":19,"time":23.3,"victim":"M0"}
+{"kind":"round_end","result":"Marjon g‘olib","round":3,"scores":[0.0,20.0],"tick":21,"time":34.3,"winner":1}
+{"kind":"round_start","round":4,"tick":22,"time":0.0}
+{"killer":"Y1","kind":"kill","place":"L2:middle (7,9)","round":4,"tick":25,"time":16.5,"victim":"M2"}
+{"actor":"M3","kind":"throw","round":4,"tick":26,"time":18.0,"what":"smoke"}
+{"killer":"M4","kind":"kill","place":"L2:middle (7,8)","round":4,"tick":27,"time":28.8,"victim":"Y1"}
+{"killer":"Y1","kind":"kill","place":"L2:own (7,7)","round":4,"tick":27,"time":28.9,"victim":"M4"}
+{"kind":"round_end","result":"Marjon g‘olib","round":4,"scores":[0.0,20.0],"tick":27,"time":29.3,"winner":1}
+{"kind":"round_start","round":5,"tick":28,"time":0.0}
+{"killer":"M4","kind":"kill","place":"L2:middle (7,8)","round":5,"tick":30,"time":12.0,"victim":"Y3"}
+{"killer":"M1","kind":"kill","place":"L2:middle (7,8)","round":5,"tick":31,"time":12.7,"victim":"Y1"}
+{"killer":"M3","kind":"kill","place":"L2:own (7,7)","round":5,"tick":31,"time":15.4,"victim":"Y4"}
+{"killer":"M0","kind":"kill","place":"L3:middle (13,8)","round":5,"tick":32,"time":20.3,"victim":"Y2"}
+{"kind":"round_end","result":"Marjon g‘olib","round":5,"scores":[0.0,20.0],"tick":33,"time":29.1,"winner":1}

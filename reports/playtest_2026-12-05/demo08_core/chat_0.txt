@@ -1,0 +1,18 @@
+[t1 Y1] Y1: keeping auto-buy, lurking toward site B with the core carrier
+[t1 Y3] Y3 here, covering the core carrier on the way to B
+[t3 Y3] Taking post0 (L1) to own bridge0
+[t4 Y3] Y0/Y1 down at middle. Y3 holding site B with Y2 and Y4, post0 is ours
+[t5 Y3] Core planted on B. Smoking the approach at 3,11, holding B
+[t9 Y3] Round 2: keeping auto-buy, 1 token left. Go to post0 first to own bridge0 before pushing
+[t10 Y1] Y1 going post0 with Y4 to take it, then we push site B together
+[t10 Y3] Y3 going to post0 (L1) to take it
+[t12 Y1] Post0 is ours, opening bridge0 for the push. Y2 carrier stay on site B path
+[t12 Y3] Post0 ours. Y3 grabbing the M-32 at 3,11, then pushing with Y2 to B
+[t13 Y3] 1 enemy left. Y3 pushing B with Y2 carrying the core. Y2 cover me
+[t19 Y1] Round 3 we defend. Y1 holding B with Y3 and Y4, post0 first if the way is clear
+[t19 Y3] Round 3 we defend. Y3 taking post1 (L2) to own bridge1, then rotate to center
+[t27 Y1] Last round. Y1 going post0 first with Y4, then site B together
+[t27 Y3] Round 4 last one. Y3 taking post1 with Y1 cover, then hold L2 mid
+[t28 Y1] Y1 covering Y3 on post1 (L2)
+[t30 Y3] Marjon taking post1 at 82%. Y3 contesting it now, Y4 hold site A side
+[t33 Y3] Got the Nishon. Standing on post1 now

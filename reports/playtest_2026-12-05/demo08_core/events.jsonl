@@ -1,0 +1,89 @@
+{"kind":"round_start","round":1,"tick":0,"time":0.0}
+{"actor":"Y0","kind":"drop","round":1,"tick":3,"time":17.5,"weapon":"Sarhad R-24"}
+{"killer":"M4","kind":"kill","place":"middle (7,9)","round":1,"tick":3,"time":17.5,"victim":"Y0"}
+{"actor":"Y1","kind":"drop","round":1,"tick":3,"time":18.3,"weapon":"Ufq L-5"}
+{"killer":"M2","kind":"kill","place":"middle (6,9)","round":1,"tick":3,"time":18.3,"victim":"Y1"}
+{"actor":"M1","kind":"drop","round":1,"tick":3,"time":19.0,"weapon":"Sarhad R-24"}
+{"killer":"Y2","kind":"kill","place":"site B (3,13)","round":1,"tick":3,"time":19.0,"victim":"M1"}
+{"kind":"post","lane":1,"round":1,"team":0,"tick":3,"time":20.0}
+{"kind":"plant","round":1,"site":"B","tick":4,"time":26.0}
+{"actor":"Y4","kind":"drop","round":1,"tick":4,"time":30.5,"weapon":"Qatlam R-30"}
+{"killer":"M2","kind":"kill","place":"site B (4,13)","round":1,"tick":4,"time":30.5,"victim":"Y4"}
+{"actor":"Y3","kind":"throw","round":1,"tick":5,"time":32.0,"what":"smoke"}
+{"actor":"M4","kind":"drop","round":1,"tick":5,"time":32.3,"weapon":"Qatlam R-30"}
+{"killer":"Y3","kind":"kill","place":"middle (6,12)","round":1,"tick":5,"time":32.3,"victim":"M4"}
+{"actor":"M3","kind":"drop","round":1,"tick":5,"time":32.8,"weapon":"Karton karabin"}
+{"killer":"Y3","kind":"kill","place":"middle (3,10)","round":1,"tick":5,"time":32.8,"victim":"M3"}
+{"actor":"Y3","kind":"drop","round":1,"tick":5,"time":33.4,"weapon":"Sarhad R-24"}
+{"killer":"M2","kind":"kill","place":"site B (3,13)","round":1,"tick":5,"time":33.4,"victim":"Y3"}
+{"actor":"Y2","kind":"drop","round":1,"tick":5,"time":39.2,"weapon":"Qirra M-25"}
+{"killer":"M2","kind":"kill","place":"site B (3,14)","round":1,"tick":5,"time":39.2,"victim":"Y2"}
+{"actor":"M2","kind":"drop","round":1,"tick":5,"time":39.3,"weapon":"Karton karabin"}
+{"killer":"Y2","kind":"kill","place":"middle (5,12)","round":1,"tick":5,"time":39.3,"victim":"M2"}
+{"actor":"M0","kind":"seal","round":1,"tick":7,"time":49.4}
+{"kind":"round_end","result":"Yadro muhrlandi","round":1,"tick":7,"time":49.4,"winner":1}
+{"kind":"round_start","round":2,"tick":8,"time":0.0}
+{"kind":"post","lane":1,"round":2,"team":0,"tick":11,"time":19.0}
+{"actor":"Y0","kind":"drop","round":2,"tick":11,"time":19.0,"weapon":"Yelvizak M-32"}
+{"killer":"M1","kind":"kill","place":"L1:middle (3,11)","round":2,"tick":11,"time":19.0,"victim":"Y0"}
+{"actor":"M1","kind":"drop","round":2,"tick":11,"time":20.1,"weapon":"Karton karabin"}
+{"killer":"Y4","kind":"kill","place":"L1:middle (3,12)","round":2,"tick":11,"time":20.1,"victim":"M1"}
+{"actor":"M3","kind":"drop","round":2,"tick":11,"time":22.7,"weapon":"Qatlam R-30"}
+{"killer":"Y4","kind":"kill","place":"middle (6,10)","round":2,"tick":11,"time":22.7,"victim":"M3"}
+{"actor":"Y4","kind":"drop","round":2,"tick":12,"time":24.0,"weapon":"Nishon L-10"}
+{"killer":"M4","kind":"kill","place":"middle (3,10)","round":2,"tick":12,"time":24.0,"victim":"Y4"}
+{"actor":"Y1","kind":"drop","round":2,"tick":12,"time":24.6,"weapon":"Karton karabin"}
+{"killer":"M2","kind":"kill","place":"middle (4,10)","round":2,"tick":12,"time":24.6,"victim":"Y1"}
+{"actor":"M2","kind":"drop","round":2,"tick":12,"time":27.2,"weapon":"Sarhad R-24"}
+{"killer":"Y3","kind":"kill","place":"middle (6,10)","round":2,"tick":12,"time":27.2,"victim":"M2"}
+{"actor":"M4","kind":"drop","round":2,"tick":12,"time":27.9,"weapon":"Sarhad R-24"}
+{"killer":"Y2","kind":"kill","place":"middle (6,10)","round":2,"tick":12,"time":27.9,"victim":"M4"}
+{"kind":"plant","round":2,"site":"B","tick":14,"time":41.0}
+{"actor":"Y3","kind":"drop","round":2,"tick":15,"time":55.2,"weapon":"Sarhad R-24"}
+{"killer":"M0","kind":"kill","place":"site B (3,13)","round":2,"tick":15,"time":55.2,"victim":"Y3"}
+{"actor":"Y2","kind":"drop","round":2,"tick":16,"time":56.7,"weapon":"Yelvizak M-32"}
+{"killer":"M0","kind":"kill","place":"site B (3,13)","round":2,"tick":16,"time":56.7,"victim":"Y2"}
+{"actor":"M0","kind":"seal","round":2,"tick":17,"time":68.7}
+{"kind":"round_end","result":"Yadro muhrlandi","round":2,"tick":17,"time":68.7,"winner":1}
+{"kind":"round_start","round":3,"tick":18,"time":0.0}
+{"actor":"Y3","kind":"drop","round":3,"tick":21,"time":18.5,"weapon":"Qatlam R-30"}
+{"killer":"M0","kind":"kill","place":"L2:middle (11,8)","round":3,"tick":21,"time":18.5,"victim":"Y3"}
+{"actor":"Y1","kind":"drop","round":3,"tick":21,"time":20.5,"weapon":"Qatlam R-30"}
+{"killer":"M0","kind":"kill","place":"site B (11,6)","round":3,"tick":21,"time":20.5,"victim":"Y1"}
+{"actor":"Y4","kind":"drop","round":3,"tick":21,"time":22.9,"weapon":"Karton karabin"}
+{"killer":"M3","kind":"kill","place":"center (7,10)","round":3,"tick":21,"time":22.9,"victim":"Y4"}
+{"actor":"M4","kind":"drop","round":3,"tick":21,"time":23.1,"weapon":"Sarhad R-24"}
+{"killer":"Y2","kind":"kill","place":"middle (10,10)","round":3,"tick":21,"time":23.1,"victim":"M4"}
+{"actor":"Y2","kind":"drop","round":3,"tick":22,"time":25.4,"weapon":"Sarhad R-24"}
+{"killer":"M3","kind":"kill","place":"middle (7,9)","round":3,"tick":22,"time":25.4,"victim":"Y2"}
+{"kind":"post","lane":1,"round":3,"team":1,"tick":22,"time":30.7}
+{"actor":"M2","kind":"drop","round":3,"tick":23,"time":35.1,"weapon":"Yelvizak M-32"}
+{"killer":"Y0","kind":"kill","place":"L1:own (3,7)","round":3,"tick":23,"time":35.1,"victim":"M2"}
+{"actor":"M0","kind":"drop","round":3,"tick":24,"time":40.5,"weapon":"Karton karabin"}
+{"killer":"Y0","kind":"kill","place":"L1:own (4,6)","round":3,"tick":24,"time":40.5,"victim":"M0"}
+{"actor":"M3","kind":"drop","round":3,"tick":24,"time":41.8,"weapon":"Sarhad R-24"}
+{"killer":"Y0","kind":"kill","place":"L1:own (4,7)","round":3,"tick":24,"time":41.8,"victim":"M3"}
+{"actor":"M1","kind":"drop","round":3,"tick":25,"time":48.3,"weapon":"Ufq L-5"}
+{"killer":"Y0","kind":"kill","place":"middle bridge (6,8)","round":3,"tick":25,"time":48.3,"victim":"M1"}
+{"kind":"round_end","result":"Yalpiz g‘olib","round":3,"tick":25,"time":48.3,"winner":0}
+{"kind":"round_start","round":4,"tick":26,"time":0.0}
+{"actor":"M0","kind":"drop","round":4,"tick":29,"time":20.3,"weapon":"Juft S-2"}
+{"killer":"Y0","kind":"kill","place":"middle (6,10)","round":4,"tick":29,"time":20.3,"victim":"M0"}
+{"actor":"Y1","kind":"drop","round":4,"tick":29,"time":20.4,"weapon":"Sarhad R-24"}
+{"killer":"M3","kind":"kill","place":"L2:middle (11,8)","round":4,"tick":29,"time":20.4,"victim":"Y1"}
+{"actor":"Y0","kind":"drop","round":4,"tick":29,"time":22.4,"weapon":"Ufq L-5"}
+{"killer":"M1","kind":"kill","place":"middle (5,10)","round":4,"tick":29,"time":22.4,"victim":"Y0"}
+{"actor":"M3","kind":"drop","round":4,"tick":29,"time":23.0,"weapon":"Qatlam R-30"}
+{"killer":"Y2","kind":"kill","place":"middle (7,9)","round":4,"tick":29,"time":23.0,"victim":"M3"}
+{"actor":"Y2","kind":"drop","round":4,"tick":29,"time":24.0,"weapon":"Qatlam R-30"}
+{"killer":"M4","kind":"kill","place":"L2:middle (11,8)","round":4,"tick":29,"time":24.0,"victim":"Y2"}
+{"actor":"M4","kind":"drop","round":4,"tick":30,"time":28.6,"weapon":"Nishon L-10"}
+{"killer":"Y3","kind":"kill","place":"L2:middle (11,8)","round":4,"tick":30,"time":28.6,"victim":"M4"}
+{"actor":"Y3","kind":"drop","round":4,"tick":32,"time":40.0,"weapon":"Sarhad R-24"}
+{"actor":"Y3","kind":"pickup","round":4,"tick":32,"time":40.0,"weapon":"Nishon L-10"}
+{"kind":"post","lane":2,"round":4,"team":0,"tick":33,"time":53.9}
+{"actor":"M2","kind":"drop","round":4,"tick":33,"time":54.0,"weapon":"Qirra M-25"}
+{"killer":"Y4","kind":"kill","place":"L1:own (3,7)","round":4,"tick":33,"time":54.0,"victim":"M2"}
+{"actor":"Y4","kind":"drop","round":4,"tick":33,"time":54.1,"weapon":"Sarhad R-24"}
+{"killer":"M2","kind":"kill","place":"site A (6,5)","round":4,"tick":33,"time":54.1,"victim":"Y4"}
+{"kind":"round_end","result":"Yalpiz g‘olib","round":4,"tick":40,"time":105.0,"winner":0}

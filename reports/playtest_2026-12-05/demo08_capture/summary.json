@@ -1,0 +1,122 @@
+{
+  "commands": {
+    "M1": 29,
+    "M3": 29,
+    "Y1": 29,
+    "Y3": 29
+  },
+  "rejected": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  },
+  "rounds": [
+    {
+      "alive": [
+        4,
+        3
+      ],
+      "duration": 55.0,
+      "folds": 1,
+      "kills": [
+        1,
+        2
+      ],
+      "posts": 0,
+      "result": "Yalpiz g‘olib",
+      "round": 1,
+      "scores": [
+        17.1,
+        0.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Soxta hujum"
+      ],
+      "text": "Yalpiz g‘olib in 55 s (Yalpiz lost 1, Marjon lost 2; AI strategies Soxta hujum / Soxta hujum)",
+      "winner": 0
+    },
+    {
+      "alive": [
+        3,
+        5
+      ],
+      "duration": 30.0,
+      "folds": 0,
+      "kills": [
+        2,
+        0
+      ],
+      "posts": 0,
+      "result": "Marjon g‘olib",
+      "round": 2,
+      "scores": [
+        0.0,
+        20.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Tez kirish"
+      ],
+      "text": "Marjon g‘olib in 30 s (Yalpiz lost 2, Marjon lost 0; AI strategies Soxta hujum / Tez kirish)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        1,
+        5
+      ],
+      "duration": 30.7,
+      "folds": 0,
+      "kills": [
+        4,
+        0
+      ],
+      "posts": 0,
+      "result": "Marjon g‘olib",
+      "round": 3,
+      "scores": [
+        0.0,
+        20.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Tez kirish"
+      ],
+      "text": "Marjon g‘olib in 31 s (Yalpiz lost 4, Marjon lost 0; AI strategies Soxta hujum / Tez kirish)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        5,
+        5
+      ],
+      "duration": 22.7,
+      "folds": 0,
+      "kills": [
+        0,
+        0
+      ],
+      "posts": 0,
+      "result": "Marjon g‘olib",
+      "round": 4,
+      "scores": [
+        0.0,
+        20.0
+      ],
+      "strategies": [
+        "Bo‘linib kirish",
+        "Tez kirish"
+      ],
+      "text": "Marjon g‘olib in 23 s (Yalpiz lost 0, Marjon lost 0; AI strategies Bo‘linib kirish / Tez kirish)",
+      "winner": 1
+    }
+  ],
+  "timeouts": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  }
+}

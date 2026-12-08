@@ -1,0 +1,11 @@
+- r1 t4 (round_end): R1 won by elimination at 18s, core never planted. Middle fight decided it; sites A/B never contested. Sides/timer feel like a fast win for the attacker, and the plant objective is not what the bots play for.
+- r2 t9 (play): Round 2: I got 2 kills at B then died at 29 HP. Enemies pre-aim from A through the B corner; bots seem to peek well.
+- r2 t11 (round_end): R2 won in 42s by planting B. Only 5 kills total for Marjon, Yalpiz lost 2. Round 1 and 2 are both over in under a minute: attack timer 105s feels too long for pace, and defenders never seal or fold panels (0 folds). Panels seem unused.
+- r3 t15 (play): R3: I died at middle L1 at 18s, and so did Y3 from the same spot. Enemy M3 gets 2 kills from one corner. Choke at L1 middle is a death trap for attackers.
+- r3 t16 (round_end): R3 lost 2-1 at 26s: team walked into L1 middle in a clump and got picked off one by one. Round stats show Points [0.0,0.0] every round, which looks broken or unused. Also 0 panel folds in 3 rounds.
+- r4 t23 (play): R4 defence: I died at 3 HP on A to M4 while walking, Y3 died same spot. Two defenders dead 2s apart at (6,6). Bots stack the same tile; spreading orders get ignored.
+- r4 t25 (round_end): R4 won by seal at 58s (planted 34s). Seal needed only Y0 at 7 HP. Status line said lid used, unclear meaning. Round stats still show Points [0.0,0.0] and zero panel folds again.
+- r5 t29 (play): R5: core planted B at 21s while I died at A. Defender spawn to A is short; enemy got a plant with 2 alive. Smoke at B was thrown at the same tile twice, looks wasteful.
+- r5 t32 (round_end): R5 won 4-1 by seal at 45s. Pattern so far: defenders win by seal every time (R4, R5), attackers win only by elimination. Seal window 7s is easy, plant 3s is quick. Attack side may be underpowered; consider longer plant or bomb-timer.
+- r6 t36 (play): R6: died again at A (6,6) around 20s, same spot as R4 and R5. Enemy sightline into A corner from middle is a repeat death trap for the defender. Core dropped at 36s.
+- r6 t37 (round_end): R6 won 5-1 by elimination at 26s. Spec says 6 rounds but score says first to 7, and the round-end status has no MATCH OVER yet. Clarify the match length in the harness.

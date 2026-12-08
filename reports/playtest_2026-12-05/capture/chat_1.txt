@@ -1,0 +1,15 @@
+[t1 M1] M1: keeping rifle. I push center with the bots, you take the flank via lane 2 if you want.
+[t1 M3] M3 here, rifle ready, taking center support with M1.
+[t2 M3] M1: I go center via lane 2 with the bots; you hold the flank.
+[t3 M1] M1: going center now, enemy at L2 middle, M4 is low.
+[t3 M3] Enemy on L2 middle at 7,8, M4 has 16 HP. Pushing together.
+[t7 M3] Round 2: same plan, centre push with M1, I cover from L2 middle.
+[t16 M1] M1: R3 try a different route. I take L3 middle, you hold L2 from the back, do not stack the choke.
+[t16 M3] Round 3: M1 take L2 centre push, I go via lane 1 flank to avoid the middle choke.
+[t17 M3] Agreed M1: I take L1 middle as flank, you go L3 middle. Will peek centre from the west.
+[t19 M3] Centre has M1 and M2 alive, I am coming to center from L1.
+[t23 M3] R4: one more win needed. Everyone to centre, M1 lead, I cover from L2 middle.
+[t26 M3] Smoking the L2 lane mouth at 7,8, holding centre.
+[t29 M1] M1: R5 match point. Same plan: I lead center, M3 covers L2 middle from the back. Smoke the mouth on arrival.
+[t29 M3] R5 match point: same centre push. M1 lead, I follow and hold centre.
+[t31 M3] Enemy at L2 mouth 7,8. Holding L2 middle, M1 keep pushing centre.

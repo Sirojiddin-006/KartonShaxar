@@ -1,0 +1,27 @@
+[t1 M1] M1: I hold B with Qatlam R-30. M3 take A side, call enemy lanes.
+[t1 M3] M3: keeping rifle, taking center. Defend core, M1 cover the A-side gate?
+[t2 M1] M1 moving to B and holding. M3 cover the A gate.
+[t2 M3] M3: taking A with you, M1. Will call lanes.
+[t3 M3] M3: 3 enemies at middle (6,10). Grenade thrown. Holding A.
+[t5 M1] M1: round 2, I hold site A with R-24. Let us stay together at A, no solo pushes.
+[t5 M3] M3: round 2. Stay together: no solo pushes. Smoke the middle when they come, M1 hold B.
+[t6 M1] M1 holding A. M3 smoke middle when enemies come.
+[t8 M1] M1 holding A with M0 and M2. Enemy at B, peek them, dont chase.
+[t12 M1] M1 round 3: I take B with R-30. Team, stay grouped on B, no solo pushes, rotate to A if core planted there.
+[t12 M3] M3: round 3, we are 0-2 down. Group at center first, then sites together. Nobody goes solo.
+[t13 M3] M3: joining M1 on B, grouped. Will smoke on their first peek.
+[t15 M3] M3: 1 enemy left, likely the core carrier. I hold B, reloading. M0 hold A, dont chase.
+[t17 M1] M1 round 4 attack: escort core to B with M2. M3 cover middle. Smoke on their first peek.
+[t17 M3] M3: we attack now. M2 carries core to B. I escort with R-24, flash before the B peek.
+[t19 M1] M1 at 29hp: grenade on enemies at B (10,6). Pushing with M2 after it.
+[t19 M3] M3: smoke on enemy B (10,6). M2 push the core in behind it. M1 pull back and heal.
+[t20 M3] M2: M3 smoking B-side (9,6). Push core in behind the smoke.
+[t26 M1] M1 round 5: escort M3 (core carrier) to B. Smoke the B peek, then plant. Stay grouped.
+[t26 M3] M3: I carry core to B. Team escort, spread two on the B lane, nobody chases the carrier.
+[t28 M1] M1 smoking B (10,7) now, carrier push in behind it.
+[t28 M3] M3: smoke on B peek (10,7). Team push behind it.
+[t29 M3] M3: planted on B, 37s. Hold B and kill any seal attempt. M0 M2 with me.
+[t33 M1] M1 round 6: M4 carries core to A. I go A with Karton karabin, smoke the A peek, then plant. Stay together.
+[t33 M3] M3: last round. M4 carries to A. We escort together, I cover the A lane from (5,8).
+[t36 M1] M1 grabbing dropped core at (6,10). M2 cover me.
+[t36 M3] M1: core dropped at middle (6,10). Take it with the living bot, do not run it to A alone.

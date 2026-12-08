@@ -1,0 +1,27 @@
+{"kind":"round_start","round":1,"tick":0,"time":0.0}
+{"actor":"M3","kind":"drop","round":1,"tick":3,"time":12.6,"weapon":"Qatlam R-30"}
+{"killer":"Y2","kind":"kill","place":"middle (8,11)","round":1,"tick":3,"time":12.6,"victim":"M3"}
+{"actor":"M2","kind":"drop","round":1,"tick":3,"time":15.3,"weapon":"Yelvizak M-32"}
+{"killer":"Y2","kind":"kill","place":"L2:middle (8,12)","round":1,"tick":3,"time":15.3,"victim":"M2"}
+{"actor":"Y2","index":0,"kind":"fold","result":"Yo‘l ochildi","round":1,"tick":5,"time":27.2}
+{"actor":"Y3","kind":"drop","round":1,"tick":7,"time":38.3,"weapon":"Qatlam R-30"}
+{"killer":"M4","kind":"kill","place":"L2:enemy (8,13)","round":1,"tick":7,"time":38.3,"victim":"Y3"}
+{"kind":"round_end","result":"Yalpiz g‘olib","round":1,"scores":[17.1,0.0],"tick":10,"time":55.0,"winner":0}
+{"kind":"round_start","round":2,"tick":11,"time":0.0}
+{"actor":"Y1","kind":"drop","round":2,"tick":14,"time":12.2,"weapon":"Qatlam R-30"}
+{"killer":"M0","kind":"kill","place":"middle (6,9)","round":2,"tick":14,"time":12.2,"victim":"Y1"}
+{"actor":"Y2","kind":"drop","round":2,"tick":14,"time":13.3,"weapon":"Qirra M-25"}
+{"killer":"M3","kind":"kill","place":"middle (6,9)","round":2,"tick":14,"time":13.3,"victim":"Y2"}
+{"kind":"round_end","result":"Marjon g‘olib","round":2,"scores":[0.0,20.0],"tick":16,"time":30.0,"winner":1}
+{"kind":"round_start","round":3,"tick":17,"time":0.0}
+{"actor":"Y1","kind":"drop","round":3,"tick":19,"time":11.2,"weapon":"Karton karabin"}
+{"killer":"M1","kind":"kill","place":"middle (6,9)","round":3,"tick":19,"time":11.2,"victim":"Y1"}
+{"actor":"Y2","kind":"drop","round":3,"tick":20,"time":12.2,"weapon":"Qirra M-25"}
+{"killer":"M2","kind":"kill","place":"L2:middle (6,8)","round":3,"tick":20,"time":12.2,"victim":"Y2"}
+{"actor":"Y3","kind":"drop","round":3,"tick":20,"time":13.5,"weapon":"Qatlam R-30"}
+{"killer":"M0","kind":"kill","place":"L2:middle (6,8)","round":3,"tick":20,"time":13.5,"victim":"Y3"}
+{"actor":"Y4","kind":"drop","round":3,"tick":20,"time":16.1,"weapon":"Ufq L-5"}
+{"killer":"M3","kind":"kill","place":"L2:middle (6,8)","round":3,"tick":20,"time":16.1,"victim":"Y4"}
+{"kind":"round_end","result":"Marjon g‘olib","round":3,"scores":[0.0,20.0],"tick":23,"time":30.7,"winner":1}
+{"kind":"round_start","round":4,"tick":24,"time":0.0}
+{"kind":"round_end","result":"Marjon g‘olib","round":4,"scores":[0.0,20.0],"tick":28,"time":22.7,"winner":1}

@@ -1,0 +1,9 @@
+- r1 t4 (round_end): R1 won 18s by elimination, core never planted; centre fight decided it. Round ended before objective mattered, so attack pace feels too easy. Bridges/panels unused (0 folds). Stale enemy callouts persisted after deaths.
+- r2 t11 (round_end): R2 won 42s by elimination after plant at 33s; the attacker plant was nearly unopposed. Round stats always show Points [0.0,0.0], looks broken. My bot showed retreat while ordered go/hold, order vs action mismatch.
+- r3 t15 (play): R3: I died at L1 middle while routing to A; the mid lane is a kill zone with no smoke or flash used. Team pushed in piecemeal, 4 deaths within 5s.
+- r3 t16 (round_end): R3 lost 26s: core dropped at L1 middle (5,9) when carrier died; no pickup, no one left to take it. Dropped core with no timer or recovery feels punishing. Round-end 2-1 after 3 rounds.
+- r4 t23 (play): R4 defend: planted B at 34s, I died walking 3 cells to seal. Walking to a site under fire with 48 HP is suicidal; defenders need a flash/smoke or pre-positioned seal.
+- r4 t25 (round_end): R4 won by seal at 58s, 34s after plant; seal timer looks fine. Panel/bridge folds still 0 all rounds; bridges never used. Points stat always 0.0 again. Consider whether sealing should need a site-clear window.
+- r5 t30 (play): Flash at B rejected as out of reach at 24m though documented range is 2-40m; error did not say which cause (arc?). Unclear for players.
+- r5 t32 (round_end): R5 defend won 4-1 at 45s, seal by Y2. Defence is strongly favoured: every enemy plant died in ~15s. Attack side looks weak in core mode; consider plant time or lid window balance.
+- r6 t37 (round_end): R6 won 26s, 5-1. Core dropped by attacker at some point with no pickup rule visible to defenders; enemies stayed at middle L1 and died there. Score is lopsided; sides swapping after 3 rounds gives attack role no real chance.

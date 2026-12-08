@@ -1,0 +1,22 @@
+[t1 Y1] Y1: keeping auto-buy. Pushing center with Y3, will take post0 if free.
+[t1 Y3] Y1: I take center support with Y0. Pushing via lane 2 to center.
+[t2 Y1] Y1: taking post1 (L3 middle) for panel0 control, then center.
+[t2 Y3] Y1: I take post1 (keys panel0+bridge1). You keep post0. Y0 holds center.
+[t3 Y1] Y1: agreed, Y3 takes post1, I take post0 (L1 middle).
+[t3 Y3] Y1: you have post1, I switch to post0 (L1 middle) to avoid overlap.
+[t4 Y1] Y1: crossed wires. I am already walking to post0 (L1 middle). Y3 please stay center or post1, not both. Qatlam R-30 dropped at (8,11), I may grab it later.
+[t4 Y3] Y1 final: I take post1 (your agreed split). You take post0. Going now.
+[t5 Y1] Y1: confirmed, Y3 post1, me post0. Going.
+[t5 Y3] Y1: agreed, I am on post1 now. You post0. Center is Y0 and Y2.
+[t6 Y3] Low HP (37), enemies at enemy bridge. Pulling back.
+[t8 Y1] Y1: Y3 down. Score 9.7-0, I am taking center to finish it. Y0 Y2 cover post0 if you can.
+[t12 Y1] Y1 R2: auto-buy kept. Center first, Y3 take post1 as agreed, I take post0 after center.
+[t12 Y3] Round 2: I take post1 (L3 middle), Y1 takes center. Y0 covers post0 side.
+[t14 Y1] Y1: 2 enemies at L2 middle (7,12),(8,12). I am at 45 HP in middle, pushing center.
+[t15 Y3] Y1 and Y2 down at middle. I am going to center to contest (Marjon 1 inside). Y0 push with me.
+[t18 Y1] Y1 R3: going center via middle with Y0. Do not stack the middle choke alone, move together.
+[t18 Y3] Round 3: Y1 Y0 Y2 let us group at center, no solo pushes through middle.
+[t20 Y3] Y1 died at middle (6,9) again. Pulling back to L2 own, we hold and wait for their push.
+[t25 Y1] Y1 R4 (last): I take post0 on the quiet L1 lane, then center. Y3 hold middle with Y0, do not push alone.
+[t25 Y3] Round 4 (last): we are 1-2. Y0 Y2 take L2 middle together, I take post1 via L3 and push center from the east side.
+[t26 Y3] Y1: I am on the L3 route to post1, you have post0 on L1. Y0 Y2 hold L2 middle.

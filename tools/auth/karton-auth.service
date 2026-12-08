@@ -1,0 +1,22 @@
+# /etc/systemd/system/karton-auth.service (installed by tools/release.sh --deploy)
+[Unit]
+Description=Karton shahar hisoblari (login, parol, 30 kunlik sessiya; faqat localhost)
+After=network-online.target
+
+[Service]
+Type=simple
+User=karton
+Group=karton
+WorkingDirectory=/opt/karton/auth
+ExecStart=/usr/bin/python3 /opt/karton/auth/karton_auth.py serve --db /opt/karton/auth/accounts.db --port 8091
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/karton/auth
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<!-- Karton shahar in the browser (game.ziro.uz/play). Godot's web shell with a paper loading card,
+     a "turn the phone" note in portrait and full screen + landscape lock on the first touch.
+     Exported by tools/release.sh (preset "Web", html/custom_html_shell). -->
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5c4022">
+<meta name="apple-mobile-web-app-title" content="Karton shahar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- "Add to Home screen": tools/web/app (manifest + icons), copied next to index.html by release.sh. -->
+<link rel="manifest" href="manifest.webmanifest">
+<title>$GODOT_PROJECT_NAME · brauzerda o‘ynash</title>
+<style>
+@font-face { font-family: "Patrick Hand"; src: url("../fonts/PatrickHand-Regular.ttf") format("truetype"); font-display: swap; }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+html, body { width: 100%; height: 100%; }
+body {
+	overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+	background: #3d2c1a url("../img/paper/board.jpg") repeat; background-size: 420px;
+	font-family: "Patrick Hand", "Comic Sans MS", cursive; color: #243447;
+}
+#canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+#canvas:focus { outline: none; }
+.cover {
+	position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2;
+	background: linear-gradient(rgba(122, 88, 48, 0.42), rgba(92, 64, 34, 0.55)), url("../img/paper/board.jpg") repeat;
+	background-size: 420px;
+}
+.card {
+	width: min(440px, 88vw); padding: 22px 26px 20px; transform: rotate(-1.2deg);
+	background: #fbf6ea; border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+	background-image: repeating-linear-gradient(transparent 0 31px, rgba(47, 93, 158, 0.18) 31px 32px);
+	position: relative;
+}
+.card::before {
+	content: ""; position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; margin-left: -55px;
+	background: rgba(255, 233, 160, 0.75); transform: rotate(2deg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.card h1 { margin: 0; font-size: 40px; font-weight: normal; line-height: 1.1; }
+.card h1 span { border-bottom: 3px solid #c0392b; }
+.card p { margin: 10px 0 0; font-size: 20px; line-height: 1.3; }
+.small { color: #5a6676; font-size: 17px !important; }
+.bar { margin-top: 16px; height: 14px; border: 2px solid #243447; border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: #1f7a72; transition: width 0.2s; }
+.bar.busy i { width: 35%; animation: busy 1.2s ease-in-out infinite alternate; }
+@keyframes busy { from { margin-left: 0; } to { margin-left: 65%; } }
+.error { color: #c0392b; white-space: pre-line; }
+a { color: #2f5d9e; }
+#turn { display: none; z-index: 3; }
+#turn .card { transform: rotate(1deg); text-align: center; }
+#turn .phone { font-size: 64px; display: inline-block; animation: turn 1.6s ease-in-out infinite; }
+@keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Brauzeringiz canvas’ni qo‘llamaydi.</canvas>
+<noscript><div class="cover"><div class="card"><h1><span>Karton shahar</span></h1><p>O‘yin uchun JavaScript yoqilgan bo‘lishi kerak.</p></div></div></noscript>
+
+<div id="status" class="cover">
+	<div class="card">
+		<h1><span>Karton shahar</span></h1>
+		<p id="status-text">O‘yin yuklanmoqda…</p>
+		<div id="status-bar" class="bar busy"><i></i></div>
+		<p class="small" id="status-hint">Birinchi ochilishda ~15 MB yuklanadi, keyin brauzer xotirasidan tez ochiladi.</p>
+	</div>
+</div>
+
+<div id="turn" class="cover">
+	<div class="card">
+		<div class="phone">📱</div>
+		<p>Telefonni yotqizing: o‘yin gorizontal ekranda o‘ynaladi.</p>
+	</div>
+</div>
+
+<script>
+// Pixel ratio cap (Grafika → "Brauzer ekran aniqligi", set by scripts/game.gd): Godot sizes the canvas
+// by window.devicePixelRatio, and a phone's 3 would draw 9 pixels for every CSS pixel.
+window.kartonPixelRatio = 0;
+(function () {
+	const own = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')
+		|| Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio');
+	if (!own || !own.get || !own.configurable) {
+		return;
+	}
+	Object.defineProperty(window, 'devicePixelRatio', {
+		configurable: true,
+		get: function () {
+			const real = own.get.call(window);
+			return window.kartonPixelRatio > 0 ? Math.min(real, window.kartonPixelRatio) : real;
+		},
+	});
+}());
+// Gyroscope aiming on phones: devicemotion rotation rates turned into screen axes and summed; the
+// game takes (and clears) the angles every frame (scripts/touch_controls.gd, JavaScriptBridge).
+window.kartonGyro = (function () {
+	let yaw = 0, lift = 0, last = 0, seen = false, asked = false;
+	const rad = Math.PI / 180;
+	function motion(event) {
+		const rate = event.rotationRate;
+		if (!rate || rate.beta === null || rate.beta === undefined) {
+			return;
+		}
+		const now = performance.now();
+		const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+		last = now;
+		seen = true;
+		// Screen rotation from the natural (portrait) orientation; 90 = top of the phone to the left.
+		let angle = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (window.orientation || 0);
+		angle *= rad;
+		const beta = (rate.beta || 0) * rad, gamma = (rate.gamma || 0) * rad;
+		// Device x/y rates -> about the screen's right (look up/down) and up (turn left/right) axes.
+		lift += (Math.cos(angle) * beta - Math.sin(angle) * gamma) * dt;
+		yaw += (Math.sin(angle) * beta + Math.cos(angle) * gamma) * dt;
+	}
+	function listen() {
+		window.addEventListener('devicemotion', motion);
+	}
+	return {
+		// iOS asks for permission, and only during a touch.
+		ask: function () {
+			if (asked) {
+				return;
+			}
+			asked = true;
+			if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+				DeviceMotionEvent.requestPermission().then(function (state) {
+					if (state === 'granted') {
+						listen();
+					}
+				}).catch(function () {});
+			}
+		},
+		listen: listen,
+		available: function () { return seen; },
+		takeYaw: function () { const value = yaw; yaw = 0; return value; },
+		takeLift: function () { const value = lift; lift = 0; return value; },
+	};
+}());
+if (!(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function')) {
+	window.kartonGyro.listen();
+}
+</script>
+<script src="$GODOT_URL"></script>
+<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const overlay = document.getElementById('status');
+	const text = document.getElementById('status-text');
+	const bar = document.getElementById('status-bar');
+	const hint = document.getElementById('status-hint');
+	const touch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+	let failed = false;
+
+	function fail(message) {
+		failed = true;
+		console.error(message);
+		text.className = 'error';
+		text.textContent = message;
+		bar.style.display = 'none';
+		hint.innerHTML = 'Kompyuter versiyasini <a href="../#yuklab-olish">saytdan yuklab olishingiz</a> mumkin.';
+	}
+
+	// Phones: full screen and landscape on the first touch (browsers allow both only after a gesture).
+	if (touch) {
+		const grab = function () {
+			window.kartonGyro.ask();
+			const root = document.documentElement;
+			const request = root.requestFullscreen || root.webkitRequestFullscreen;
+			if (request && !document.fullscreenElement && !document.webkitFullscreenElement) {
+				Promise.resolve(request.call(root, { navigationUI: 'hide' })).then(function () {
+					if (screen.orientation && screen.orientation.lock) {
+						screen.orientation.lock('landscape').catch(function () {});
+					}
+				}).catch(function () {});
+			}
+		};
+		document.addEventListener('touchend', grab, { passive: true });
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		fail('Brauzeringizda o‘yin uchun kerakli imkoniyatlar yo‘q (WebGL 2):\n' + missing.join('\n')
+			+ '\nChrome, Edge, Firefox yoki Safari’ning yangi versiyasida oching.');
+		return;
+	}
+	engine.startGame({
+		onProgress: function (current, total) {
+			if (failed) {
+				return;
+			}
+			if (current > 0 && total > 0) {
+				bar.classList.remove('busy');
+				bar.firstElementChild.style.width = Math.round(current / total * 100) + '%';
+				text.textContent = 'O‘yin yuklanmoqda… ' + (current / 1048576).toFixed(1) + ' / '
+					+ (total / 1048576).toFixed(1) + ' MB';
+				if (current >= total) {
+					text.textContent = 'Shahar kartondan qurilmoqda…';
+					bar.classList.add('busy');
+				}
+			}
+		},
+	}).then(function () {
+		overlay.remove();
+	}, function (err) {
+		fail('O‘yinni ishga tushirib bo‘lmadi: ' + (err && err.message ? err.message : err));
+	});
+}());
+</script>
+</body>
+</html>

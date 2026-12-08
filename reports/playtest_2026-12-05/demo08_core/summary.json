@@ -1,0 +1,130 @@
+{
+  "commands": {
+    "M1": 41,
+    "M3": 41,
+    "Y1": 41,
+    "Y3": 41
+  },
+  "rejected": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  },
+  "rounds": [
+    {
+      "alive": [
+        0,
+        1
+      ],
+      "attackers": 0,
+      "core": "SEALED",
+      "duration": 49.4,
+      "folds": 0,
+      "kills": [
+        5,
+        4
+      ],
+      "posts": 1,
+      "result": "Yadro muhrlandi",
+      "round": 1,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Chuqur himoya"
+      ],
+      "text": "Yadro muhrlandi in 49 s (Yalpiz lost 5, Marjon lost 4; AI strategies Soxta hujum / Chuqur himoya)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        0,
+        1
+      ],
+      "attackers": 0,
+      "core": "SEALED",
+      "duration": 68.7,
+      "folds": 0,
+      "kills": [
+        5,
+        4
+      ],
+      "posts": 1,
+      "result": "Yadro muhrlandi",
+      "round": 2,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Bo‘linib kirish",
+        "Chuqur himoya"
+      ],
+      "text": "Yadro muhrlandi in 69 s (Yalpiz lost 5, Marjon lost 4; AI strategies Bo‘linib kirish / Chuqur himoya)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        1,
+        0
+      ],
+      "attackers": 1,
+      "core": "DROPPED",
+      "duration": 48.3,
+      "folds": 0,
+      "kills": [
+        4,
+        5
+      ],
+      "posts": 1,
+      "result": "Yalpiz g‘olib",
+      "round": 3,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Chuqur himoya",
+        "Soxta hujum"
+      ],
+      "text": "Yalpiz g‘olib in 48 s (Yalpiz lost 4, Marjon lost 5; AI strategies Chuqur himoya / Soxta hujum)",
+      "winner": 0
+    },
+    {
+      "alive": [
+        1,
+        1
+      ],
+      "attackers": 1,
+      "core": "DROPPED",
+      "duration": 105.0,
+      "folds": 0,
+      "kills": [
+        4,
+        4
+      ],
+      "posts": 1,
+      "result": "Yalpiz g‘olib",
+      "round": 4,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Zichlash",
+        "Bo‘linib kirish"
+      ],
+      "text": "Yalpiz g‘olib in 105 s (Yalpiz lost 4, Marjon lost 4; AI strategies Zichlash / Bo‘linib kirish)",
+      "winner": 0
+    }
+  ],
+  "timeouts": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  }
+}

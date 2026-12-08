@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karton shahar · UML modeli</title>
+<meta name="description" content="Karton shahar o‘yinining arxitekturasi: foydalanish holatlari, komponentlar, sinflar, holatlar, ketma-ketlik, faoliyat va joylashtirish diagrammalari.">
+<link rel="icon" href="../favicon.ico">
+<style>
+:root {
+	--ink: #0f172a;
+	--text: #334155;
+	--muted: #64748b;
+	--line: #e2e8f0;
+	--panel: #ffffff;
+	--page: #f4f6f9;
+	--accent: #0e7c86;
+	--accent-soft: #e6f4f5;
+	--head: #12202f;
+	--mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+	--sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; font: 15px/1.6 var(--sans); color: var(--text); background: var(--page); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font: 0.9em var(--mono); background: #eef2f6; padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+header.top { background: var(--head); color: #e2e8f0; }
+header.top .wrap { max-width: 1440px; margin: 0 auto; padding: 36px 32px 30px; display: flex; gap: 32px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+header.top .eyebrow { font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #7dd3c8; }
+header.top h1 { margin: 10px 0 8px; font-size: 30px; line-height: 1.2; color: #fff; font-weight: 650; letter-spacing: -.01em; }
+header.top p { margin: 0; max-width: 760px; color: #b6c2d1; }
+.meta { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 28px; font-size: 13px; }
+.meta dt { color: #8b9bb0; }
+.meta dd { margin: 0; color: #fff; font-weight: 600; font-family: var(--mono); font-size: 13px; }
+
+.layout { max-width: 1440px; margin: 0 auto; padding: 28px 32px 64px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; }
+nav.toc { position: sticky; top: 20px; align-self: start; max-height: calc(100vh - 40px); overflow: auto; font-size: 14px; }
+nav.toc h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+nav.toc ol { list-style: none; margin: 0 0 18px; padding: 0; counter-reset: s; }
+nav.toc li a { display: block; padding: 5px 10px; border-left: 2px solid var(--line); color: var(--text); }
+nav.toc li a:hover { text-decoration: none; background: #eaeef3; }
+nav.toc li a.active { border-left-color: var(--accent); color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+nav.toc .sub a { padding-left: 22px; font-size: 13px; color: var(--muted); }
+
+main section { margin-bottom: 40px; }
+main h2 { font-size: 22px; color: var(--ink); margin: 0 0 6px; font-weight: 650; letter-spacing: -.01em; }
+main h2 .num { color: var(--accent); font-family: var(--mono); font-size: 16px; margin-right: 10px; }
+main .lead { margin: 0 0 18px; max-width: 900px; }
+
+figure.diagram { margin: 0 0 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 2px rgba(15,23,42,.04); overflow: hidden; }
+figure.diagram .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #fbfcfd; }
+figure.diagram .bar h3 { margin: 0; font-size: 15px; color: var(--ink); font-weight: 600; }
+figure.diagram .bar h3 small { color: var(--muted); font-weight: 500; margin-left: 8px; font-family: var(--mono); font-size: 12px; }
+figure.diagram .tools { display: flex; gap: 6px; }
+figure.diagram button { font: 500 12px var(--sans); color: var(--text); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+figure.diagram button:hover { border-color: var(--accent); color: var(--accent); }
+figure.diagram .canvas { padding: 20px; overflow-x: auto; text-align: center; min-height: 120px; }
+figure.diagram .canvas svg { max-width: 100%; height: auto; }
+figure.diagram figcaption { padding: 12px 16px 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text); background: #fbfcfd; }
+figure.diagram figcaption b { color: var(--ink); }
+pre.mermaid { margin: 0; font: 13px var(--mono); color: transparent; white-space: pre; }
+pre.mermaid[data-processed] { color: inherit; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 0 0 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card h4 { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
+.card p { margin: 0; font-size: 13.5px; }
+
+table.legend { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+table.legend th, table.legend td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.legend th { background: #fbfcfd; color: var(--ink); font-weight: 600; font-size: 13px; }
+table.legend tr:last-child td { border-bottom: 0; }
+table.legend td:first-child { font-family: var(--mono); white-space: nowrap; color: var(--ink); }
+
+footer { max-width: 1440px; margin: 0 auto; padding: 22px 32px 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+.viewer { position: fixed; inset: 0; background: rgba(15,23,42,.72); display: none; z-index: 50; }
+.viewer.open { display: block; }
+.viewer .sheet { position: absolute; inset: 24px; background: #fff; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.viewer .vbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+.viewer .vbar span { color: var(--muted); font-size: 12px; margin-left: 10px; }
+.viewer .vbar button { font: 500 12px var(--sans); border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; margin-left: 6px; }
+.viewer .stage { flex: 1; overflow: hidden; cursor: grab; position: relative; background: #fafbfc; }
+.viewer .stage.drag { cursor: grabbing; }
+.viewer .stage > div { transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+
+@media (max-width: 980px) {
+	.layout { grid-template-columns: 1fr; padding: 20px 16px 48px; }
+	nav.toc { position: static; max-height: none; }
+	header.top .wrap { padding: 28px 16px 24px; }
+	.meta { grid-template-columns: repeat(2, auto); }
+}
+@media print {
+	nav.toc, figure.diagram .tools, .viewer { display: none !important; }
+	.layout { display: block; padding: 0; }
+	body { background: #fff; }
+	figure.diagram { break-inside: avoid; box-shadow: none; }
+	header.top { background: #fff; color: #000; }
+	header.top h1, .meta dd { color: #000; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+	<div class="wrap">
+		<div>
+			<div class="eyebrow">Arxitektura hujjati · UML 2.5</div>
+			<h1>Karton shahar: tizim modeli</h1>
+			<p>Karton shaharda bo‘ladigan 5v5 suv jangi o‘yinining tuzilmasi. Hujjat o‘yinning kim tomonidan va qanday ishlatilishini, kod qaysi qismlardan iboratligini, asosiy sinflarni, o‘yin holatlarini va server bilan aloqani UML diagrammalarida ko‘rsatadi.</p>
+			<p style="margin-top:12px"><a href="simple/" style="color:#7dd3c8">→ Sodda sxema: butun o‘yin bitta rasmda</a></p>
+		</div>
+		<dl class="meta">
+			<dt>Versiya</dt><dd>0.13</dd>
+			<dt>Dvijok</dt><dd>Godot 4.7</dd>
+			<dt>Til</dt><dd>GDScript</dd>
+			<dt>Skriptlar</dt><dd>33 · ~12.6k qator</dd>
+			<dt>Platformalar</dt><dd>Win · Linux · macOS</dd>
+			<dt>Tarmoq</dt><dd>WebSocket</dd>
+			<dt>Sana</dt><dd>2026-12-07</dd>
+			<dt>Diagrammalar</dt><dd>17</dd>
+		</dl>
+	</div>
+</header>
+
+<div class="layout">
+	<nav class="toc" aria-label="Mundarija">
+		<h2>Mundarija</h2>
+		<ol>
+			<li><a href="#umumiy">0. Umumiy ko‘rinish</a></li>
+			<li><a href="#use-case">1. Foydalanish holatlari</a></li>
+			<li><a href="#komponent">2. Komponentlar</a></li>
+			<li class="sub"><a href="#komponent-paket">2.1 Paketlar</a></li>
+			<li class="sub"><a href="#komponent-daraxt">2.2 Ish vaqtidagi tugunlar</a></li>
+			<li><a href="#sinf">3. Sinflar</a></li>
+			<li class="sub"><a href="#sinf-yadro">3.1 O‘yin yadrosi va dunyo</a></li>
+			<li class="sub"><a href="#sinf-ai">3.2 Sun’iy intellekt</a></li>
+			<li class="sub"><a href="#sinf-ui">3.3 Interfeys, tarmoq, xizmatlar</a></li>
+			<li><a href="#holat">4. Holat mashinalari</a></li>
+			<li class="sub"><a href="#holat-raund">4.1 Seriya va raund</a></li>
+			<li class="sub"><a href="#holat-yadro">4.2 Suv yadrosi</a></li>
+			<li class="sub"><a href="#holat-aktor">4.3 Aktor</a></li>
+			<li class="sub"><a href="#holat-update">4.4 Yangilagich</a></li>
+			<li><a href="#ketma">5. Ketma-ketlik</a></li>
+			<li class="sub"><a href="#ketma-otish">5.1 Otish va zarar</a></li>
+			<li class="sub"><a href="#ketma-onlayn">5.2 Onlayn otish</a></li>
+			<li class="sub"><a href="#ketma-raund">5.3 Raunddan raundga</a></li>
+			<li class="sub"><a href="#ketma-update">5.4 O‘yin ichidan yangilanish</a></li>
+			<li><a href="#faoliyat">6. Faoliyat</a></li>
+			<li class="sub"><a href="#faoliyat-xarita">6.1 Xarita yaratish</a></li>
+			<li class="sub"><a href="#faoliyat-bot">6.2 Bot qarori</a></li>
+			<li><a href="#joylash">7. Joylashtirish</a></li>
+			<li><a href="#belgilar">8. Belgilar izohi</a></li>
+		</ol>
+	</nav>
+
+	<main>
+
+	<section id="umumiy">
+		<h2><span class="num">0</span>Umumiy ko‘rinish</h2>
+		<p class="lead">O‘yinchi va 4 ta bot 5 ta botga qarshi o‘ynaydi. Shahar har gal seed (urug‘ son) asosida qaytadan quriladi. Ikki rejim bor: <b>Markaz</b> (markaziy zonani egallash) va <b>Suv yadrosi</b> (yadroni olib borish, o‘rnatish yoki muhrlash). Butun sahna koddan yig‘iladi: <code>main.tscn</code> faqat <code>game.gd</code> biriktirilgan bitta <code>Node3D</code>. Skriptlar bir-birini <code>preload</code> orqali chaqiradi, shuning uchun bog‘liqliklar har fayl boshida aniq yozilgan.</p>
+		<div class="cards">
+			<div class="card"><h4>Markaziy boshqaruvchi</h4><p><code>game.gd</code>: raund va seriya holatlari, kiritish, o‘q, zarar, statistika va menyular.</p></div>
+			<div class="card"><h4>Protsedurali dunyo</h4><p><code>street_layout.gd</code> seeddan simmetrik 15×21 to‘r yasaydi, <code>arena.gd</code> undan geometriyani quradi.</p></div>
+			<div class="card"><h4>Ikki darajali AI</h4><p><code>team_brain.gd</code> jamoa strategiyasini tanlaydi, <code>bot_brain.gd</code> har bir botning harakatini tanlaydi.</p></div>
+			<div class="card"><h4>Avtoritar server</h4><p><code>net.gd</code>: butun simulyatsiya serverda ishlaydi, mijozlar so‘rov yuboradi va snapshot oladi.</p></div>
+		</div>
+	</section>
+
+	<section id="use-case">
+		<h2><span class="num">1</span>Foydalanish holatlari diagrammasi</h2>
+		<p class="lead">Tizim bilan kimlar ishlaydi va nima qila oladi. Botlar o‘yinchi bilan bir xil o‘yin amallarini bajaradi, lekin ularni <code>team_brain</code> boshqaradi. Administrator o‘yin ichida emas, reliz skripti orqali ishlaydi.</p>
+		<figure class="diagram">
+			<div class="bar"><h3>Rasm 1. Foydalanish holatlari <small>use case</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+flowchart LR
+	P["«aktor»<br/>O‘yinchi"]:::actor
+	O["«aktor»<br/>Onlayn o‘yinchi"]:::actor
+	B["«aktor»<br/>Bot (AI)"]:::actor
+	A["«aktor»<br/>Administrator"]:::actor
+	S["«tizim»<br/>Sayt va server"]:::ext
+
+	subgraph SYS["Karton shahar"]
+		subgraph MENU["Menyu va sozlamalar"]
+			UC1(["Oflayn o‘yin boshlash"])
+			UC2(["Rejim va xarita tanlash"])
+			UC11(["Sozlamalarni o‘zgartirish"])
+			UC13(["Natijalar jadvalini ko‘rish"])
+			UC10(["Onlayn serverga ulanish"])
+			UC12(["Yangilanishni o‘rnatish"])
+		end
+		subgraph PLAY["O‘yin jarayoni (raund ichida)"]
+			UC3(["Ustaxonadan jihoz olish"])
+			UC4(["Suv quroli bilan otish"])
+			UC5(["Granata, tutun, flesh tashlash"])
+			UC6(["Panel yoki ko‘prikni buklash"])
+			UC7(["Lane postini egallash"])
+			UC8(["Yadroni olib borish va o‘rnatish"])
+			UC9(["Yadroni muhrlash"])
+		end
+	end
+
+	subgraph OPS["Reliz jarayoni"]
+		UC14(["Build va reliz chiqarish"])
+		UC15(["Sayt va serverni yangilash"])
+	end
+
+	UC3 ~~~ UC4 ~~~ UC5 ~~~ UC6 ~~~ UC7 ~~~ UC8 ~~~ UC9
+	P --- MENU
+	P --- PLAY
+	B --- PLAY
+	O -. "«generalizatsiya»" .-> P
+	O --- UC10
+	UC10 -. "«include»" .-> S
+	UC12 -. "«include»" .-> S
+	A --- UC14
+	UC14 -. "«include»" .-> UC15
+	UC15 --- S
+
+	classDef actor fill:#e9eef4,color:#0f172a,stroke:#334155,stroke-width:1.5px
+	classDef ext fill:#ffffff,color:#0f172a,stroke:#334155,stroke-width:1.5px,stroke-dasharray:4 3
+	style SYS fill:#f8fafc,stroke:#64748b,stroke-width:1.5px
+	style MENU fill:#ffffff,stroke:#cbd5e1
+	style PLAY fill:#ffffff,stroke:#cbd5e1
+	style OPS fill:#fffdf5,stroke:#d6c27a,stroke-width:1.2px
+</pre></div>
+			<figcaption><b>Izoh.</b> Aktor guruhga ulangan bo‘lsa, u guruhdagi hamma holatlarda ishtirok etadi. Yadroni olib borish faqat hujumchi tomonga, muhrlash faqat himoyachi tomonga tegishli (Suv yadrosi rejimi). Onlayn o‘yinchi oddiy o‘yinchining hamma imkoniyatlariga ega (generalizatsiya). U serverda bot o‘rnini egallaydi (<code>actor.remote_peer</code>) va o‘sha botning AI boshqaruvi o‘chiriladi (<code>team_brain.controlled</code>).</figcaption>
+		</figure>
+	</section>
+
+	<section id="komponent">
+		<h2><span class="num">2</span>Komponentlar diagrammasi</h2>
+		<p class="lead">Kod mantiqiy paketlarga ajratilgan. Qoidalar va ma’lumotlar <code>game.gd</code> da, chizish esa <code>hud.gd</code> va yordamchi skriptlarda turadi. Shuning uchun interfeysni o‘yin qoidalariga tegmasdan almashtirish mumkin.</p>
+
+		<figure class="diagram" id="komponent-paket">
+			<div class="bar"><h3>Rasm 2. Paketlar va bog‘liqliklar <small>component</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+flowchart TB
+	CORE["«paket» <b>O‘yin yadrosi</b><hr/>game.gd · combat.gd · preferences.gd"]:::core
+	WORLD["«paket» <b>Dunyo</b><hr/>street_layout.gd · arena.gd · arena_batch.gd<br/>fold_bridge.gd · water_drop.gd · smoke_volume.gd<br/>throwable.gd · weapon_pickup.gd"]
+	ACT["«paket» <b>Aktorlar</b><hr/>actor.gd · actor_body.gd · view_rig.gd<br/>weapon_model.gd · workshop.gd"]
+	AI["«paket» <b>Sun’iy intellekt</b><hr/>team_brain.gd · perception.gd · bot_brain.gd<br/>tiny_mlp.gd · action_net.gd"]
+	MODES["«paket» <b>Rejimlar</b><hr/>core_mode.gd (Suv yadrosi)<br/>Markaz: game.gd ichida"]
+	UI["«paket» <b>Interfeys</b><hr/>hud.gd · hud_panels.gd · tactical_map.gd · paper.gd<br/>weapon_icons.gd · avatar.gd · shop_preview.gd<br/>settings_menu.gd · touch_controls.gd"]
+	FX["«paket» <b>Ovoz va effektlar</b><hr/>sfx.gd · muzzle_fx.gd"]
+	SVC["«paket» <b>Tarmoq va xizmatlar</b><hr/>net.gd · updater.gd"]
+	DATA[("«artefakt» <b>Ma’lumotlar</b><hr/>data/online.json · data/bot_weights.json<br/>assets/: GLB, PNG, shrift, shader")]:::data
+
+	CORE --> WORLD
+	CORE --> ACT
+	CORE --> AI
+	CORE --> MODES
+	CORE --> UI
+	CORE --> FX
+	CORE --> SVC
+	ACT --> WORLD
+	ACT --> AI
+	AI --> WORLD
+	AI --> ACT
+	UI --> ACT
+	UI --> WORLD
+	SVC --> ACT
+	SVC --> MODES
+	WORLD -. "yuklaydi" .-> DATA
+	ACT -. "yuklaydi" .-> DATA
+	AI -. "o‘qiydi" .-> DATA
+	SVC -. "o‘qiydi" .-> DATA
+
+	classDef core fill:#e6f4f5,stroke:#0e7c86,stroke-width:1.5px
+	classDef data fill:#fffdf5,stroke:#d6c27a
+</pre></div>
+			<figcaption><b>Izoh.</b> Strelka paketlar orasidagi <code>preload</code> bog‘liqligini bildiradi (A → B: A dagi skriptlar B dagi skriptlarni yuklaydi). Masalan, <code>actor.gd</code> Aktorlar paketida bo‘lsa ham, <code>bot_brain.gd</code> ni yuklagani uchun Aktorlar → Sun’iy intellekt strelkasi bor. Skriptlar <code>class_name</code> ishlatmaydi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="komponent-daraxt">
+			<div class="bar"><h3>Rasm 3. Ish vaqtidagi sahna daraxti <small>composite structure</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+flowchart LR
+	root["Main : Node3D<br/>game.gd"]
+	root --> ar["arena : Arena<br/>Node3D"]
+	ar --> tiles["MultiMesh plitalari<br/>ArenaBatch"]
+	ar --> panels["panellar, ko‘priklar<br/>FoldBridge ×N"]
+	ar --> props["qutilar : RigidBody3D"]
+	root --> actors["actors : Actor ×10<br/>CharacterBody3D"]
+	actors --> pl["o‘yinchi (0-jamoa, 2-slot)<br/>ViewRig + Camera3D"]
+	actors --> bots["botlar ×9<br/>ActorBody + BotBrain"]
+	root --> wd["water : WaterDrop<br/>MultiMesh tomchilar"]
+	root --> th["throwables : Throwable ×n"]
+	th --> sv["SmokeVolume"]
+	root --> pk["pickups : WeaponPickup ×n"]
+	root --> fx["effects : MuzzleFx"]
+	root --> snd["synth : Sfx<br/>AudioStreamPlayer pullari"]
+	root --> netn["Net : Node<br/>WebSocketMultiplayerPeer"]
+	root --> updn["Updater : Node<br/>HTTPRequest"]
+	root --> layer["CanvasLayer"]
+	layer --> hudn["hud : Hud (Control)"]
+	hudn --> spv["ShopPreview (SubViewport)"]
+	layer --> tcn["touch : TouchControls (Control)"]
+	layer --> setn["settings_menu : SettingsMenu"]
+	root -. "RefCounted, sahnadan tashqari" .-> rc["team_brains ×2, Perception, Workshop,<br/>CoreMode, StreetLayout, Preferences"]
+	classDef rcs fill:#fffdf5,stroke:#d6c27a
+	class rc rcs
+</pre></div>
+			<figcaption><b>Izoh.</b> <code>build_match(seed)</code> arena va aktorlarni buzib, qaytadan quradi. <code>next_round()</code> esa shu arenadan qayta foydalanadi. <code>RefCounted</code> obyektlar sahna daraxtiga kirmaydi, ularni <code>game</code> havola orqali ushlab turadi.</figcaption>
+		</figure>
+	</section>
+
+	<section id="sinf">
+		<h2><span class="num">3</span>Sinflar diagrammalari</h2>
+		<p class="lead">Har bir <code>.gd</code> fayl bitta sinf. Qavslardagi stereotip Godot’dagi bazaviy turni bildiradi. Faqat asosiy atributlar va operatsiyalar ko‘rsatilgan, to‘liq ro‘yxat manba kodda.</p>
+
+		<figure class="diagram" id="sinf-yadro">
+			<div class="bar"><h3>Rasm 4. O‘yin yadrosi va dunyo <small>class</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+classDiagram
+	direction LR
+	class Game {
+		&lt;&lt;Node3D&gt;&gt;
+		+mode: Mode
+		+arena: Arena
+		+actors: Array~Actor~
+		+team_brains: Array~TeamBrain~
+		+core: CoreMode
+		+water: WaterDrop
+		+scores: Array
+		+round_wins: Array
+		+round_remaining: float
+		+sweep_team: int
+		+build_match(seed)
+		+next_round()
+		+end_round()
+		+begin_sweep(team)
+		+fire_drop(actor, origin, dir, weapon)
+		+armor_damage(target, dmg, zone, weapon) int
+		+knocked_out(actor)
+		+record_kill(victim)
+		+actor_fold(actor, index)
+		+menu_items() Array
+	}
+	class Mode {
+		&lt;&lt;enumeration&gt;&gt;
+		CAPTURE
+		CORE
+	}
+	class Arena {
+		&lt;&lt;Node3D&gt;&gt;
+		+layout: StreetLayout
+		+panels: Array
+		+bridges: Array
+		+posts: Array
+		+props: Array
+		+build(seed, video)
+		+spawn_point(team, slot) Vector3
+		+route_to_waypoint(from, goal_id) PackedVector3Array
+		+can_toggle(index, team) bool
+		+toggle_panel(index, team)
+		+reset_round()
+		+set_graphics(level)
+	}
+	class StreetLayout {
+		&lt;&lt;RefCounted&gt;&gt;
+		+seed_value: int
+		+cells: Array
+		+links: Array
+		+sites: Array
+		+posts: Array
+		+revision: int
+		+generate()
+		+validate() bool
+		+path_length(a, b) float
+		+measure_toggled(index, open, from, to) float
+	}
+	class FoldBridge {
+		&lt;&lt;Node3D&gt;&gt;
+		+open: bool
+		+toggle(actors) String
+		+occupied() bool
+	}
+	class ArenaBatch {
+		&lt;&lt;RefCounted&gt;&gt;
+		+add(transform, color, textured)
+	}
+	class Actor {
+		&lt;&lt;CharacterBody3D&gt;&gt;
+		+team: int
+		+slot: int
+		+is_player: bool
+		+alive: bool
+		+hp: int
+		+loadout: Workshop
+		+brain: BotBrain
+		+stats: Dictionary
+		+last_attacker: Actor
+		+remote_peer: int
+		+bot_step(delta)
+		+take_hit(damage, from) bool
+		+spread_extent() float
+		+equip_weapon(index)
+		+reset_at_base()
+	}
+	class Workshop {
+		&lt;&lt;RefCounted&gt;&gt;
+		+STOCK: Array$
+		+tokens: int
+		+slots: Array
+		+utilities: Array
+		+vest: int
+		+helmet: int
+		+seal_kit: bool
+		+select_item(index) bool
+		+buy_armor(is_vest) String
+		+carried(tokens) Workshop
+		+switch_weapon(slot)
+	}
+	class Combat {
+		&lt;&lt;static&gt;&gt;
+		+damage(weapon, zone)$ int
+		+absorbed(damage, armor, zone)$ int
+	}
+	class WaterDrop {
+		&lt;&lt;Node3D&gt;&gt;
+		+drops: Array
+		+spawn(shooter, origin, dir, weapon)
+		+step(delta)
+		+hit_actor(drop, hit) bool
+	}
+	class Throwable {
+		&lt;&lt;Node3D&gt;&gt;
+		+kind: int
+		+fuse: float
+		+launch(game, actor, index, origin, dir)
+		+step(delta) bool
+		+detonate()
+	}
+	class SmokeVolume {
+		&lt;&lt;Node3D&gt;&gt;
+		+cells: Dictionary
+		+fill(point, space, duration)
+		+obscures(from, to) int
+		+carve(from, to)
+		+clear_sphere(center, r)
+	}
+	class WeaponPickup {
+		&lt;&lt;Node3D&gt;&gt;
+		+index: int
+		+ammo: Dictionary
+	}
+	class CoreMode {
+		&lt;&lt;RefCounted&gt;&gt;
+		+state: State
+		+carrier: Actor
+		+spotted: bool
+		+step(delta)
+		+plant()
+		+begin_use(actor) bool
+		+leak()
+		+winner() int
+	}
+	Game "1" *-- "1" Arena
+	Game --> Mode
+	Arena "1" *-- "1" StreetLayout
+	Arena "1" *-- "0..*" FoldBridge
+	Arena "1" *-- "1" ArenaBatch
+	Game "1" *-- "10" Actor : actors
+	Actor "1" *-- "1" Workshop : loadout
+	Game "1" *-- "1" WaterDrop : water
+	Game "1" o-- "0..*" Throwable
+	Throwable "1" *-- "0..1" SmokeVolume
+	Game "1" o-- "0..*" WeaponPickup : pickups
+	Game "1" *-- "0..1" CoreMode : core
+	CoreMode --> Actor : carrier
+	WaterDrop ..> Combat : «use»
+	Game ..> Combat : «use»
+	Actor ..> Game : record_damage, knocked_out
+</pre></div>
+			<figcaption><b>Izoh.</b> <code>Workshop</code> bir vaqtda ikki vazifani bajaradi: statik katalog (<code>STOCK</code>, indekslar 0–19) va har bir aktorning raunddagi jihozlari hamda jetonlari. Zarar har doim avval <code>armor_damage</code> dan, keyin <code>take_hit</code> dan o‘tadi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="sinf-ai">
+			<div class="bar"><h3>Rasm 5. Sun’iy intellekt <small>class</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+classDiagram
+	direction LR
+	class TeamBrain {
+		&lt;&lt;RefCounted&gt;&gt;
+		+team: int
+		+strategy: int
+		+attacking: bool
+		+target_site: int
+		+orders: Dictionary
+		+controlled: Dictionary
+		+perception: Perception
+		+mlp: TinyMlp
+		+begin_round()
+		+choose_strategy()
+		+assign_orders()
+		+update(delta)
+		+plan_folds()
+		+retake_posts()
+		+buy(actor)
+		+end_round(won)
+	}
+	class Role {
+		&lt;&lt;enumeration&gt;&gt;
+		ENTRY
+		SUPPORT
+		LURKER
+		ANCHOR
+		ROTATOR
+	}
+	class Perception {
+		&lt;&lt;RefCounted&gt;&gt;
+		+sightings: Dictionary
+		+noises: Array
+		+deaths: Array
+		+report(enemy, site_name)
+		+hear(point, kind, loudness)
+		+teammate_down(point, killer_position)
+		+known_enemies() Array
+	}
+	class BotBrain {
+		&lt;&lt;RefCounted&gt;&gt;
+		+action: Action
+		+target: Actor
+		+aim_error: float
+		+look_point: Vector3
+		+move_point: Vector3
+		+reset()
+		+alert(from, profile)
+		+decide(actor, delta)
+		+plan_action()
+		+find_cover() bool
+	}
+	class Action {
+		&lt;&lt;enumeration&gt;&gt;
+		FOLLOW
+		ENGAGE
+		RETREAT
+		RELOAD
+		TRADE
+		INVESTIGATE
+		THROW
+		SEEK
+	}
+	class TinyMlp {
+		&lt;&lt;RefCounted&gt;&gt;
+		+weights: PackedFloat32Array
+		+forward(features) Array
+		+load_default()
+	}
+	class ActionNet {
+		&lt;&lt;RefCounted&gt;&gt;
+		+weights: PackedFloat32Array
+		+features(actor) Array
+		+forward(features) Array
+	}
+	class Actor {
+		&lt;&lt;CharacterBody3D&gt;&gt;
+		+brain: BotBrain
+		+route: Array
+		+bot_step(delta)
+	}
+	class Game {
+		&lt;&lt;Node3D&gt;&gt;
+		+visible_enemy(actor) Actor
+		+smoke_between(a, b) bool
+		+emit_noise(point, strength, kind, team)
+	}
+	Game "1" *-- "2" TeamBrain : team_brains
+	TeamBrain "1" *-- "1" Perception
+	TeamBrain "1" *-- "0..1" TinyMlp : strategiya bias
+	TeamBrain --> Role
+	TeamBrain ..> Actor : orders
+	Actor "1" *-- "0..1" BotBrain : brain
+	BotBrain --> Action
+	BotBrain ..> ActionNet : ixtiyoriy
+	BotBrain ..> Perception : o‘qiydi
+	BotBrain ..> Game : ko‘rish va tutun
+	Game ..> Perception : emit_noise
+</pre></div>
+			<figcaption><b>Izoh.</b> Ikki daraja bor. <code>TeamBrain</code> raund strategiyasini tanlaydi: qoidalarga asoslangan bahoga <code>TinyMlp</code> tuzatmasi qo‘shiladi va natija softmax bilan tanlanadi. So‘ng rollar, yo‘laklar, panel buklash va xaridlarni taqsimlaydi. <code>BotBrain</code> har bir bot uchun foydalilik baholari va gisterezis bilan harakat tanlaydi. <code>ActionNet</code> faqat tajriba uchun (<code>bot_arena --action</code>) baholarni almashtiradi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="sinf-ui">
+			<div class="bar"><h3>Rasm 6. Interfeys, tarmoq va xizmatlar <small>class</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+classDiagram
+	direction LR
+	class Game {
+		&lt;&lt;Node3D&gt;&gt;
+		+hud: Hud
+		+net: Net
+		+updater: Updater
+		+preferences: Preferences
+		+menu_screen() MenuScreen
+		+menu_items() Array
+		+activate_menu(id)
+		+play_sound(key, point, db)
+	}
+	class Hud {
+		&lt;&lt;Control&gt;&gt;
+		+display_font: Font
+		+mono_font: Font
+		+_draw()
+		+draw_score()
+		+draw_menu()
+		+menu_item_at(point) String
+		+shop_size() Vector2
+		+tag(text, center, size, color)
+	}
+	class HudPanels {
+		&lt;&lt;static&gt;&gt;
+		+draw_scoreboard()$
+		+draw_kill_feed()$
+		+draw_round_summary()$
+		+draw_spectate_bar()$
+	}
+	class TacticalMap {
+		&lt;&lt;static&gt;&gt;
+		+draw_layout()$
+		+draw_team()$
+	}
+	class Paper {
+		&lt;&lt;static&gt;&gt;
+		+REGIONS: Dictionary$
+		+panel(canvas, rect, style, tint)$
+		+hand_font()$ Font
+	}
+	class WeaponIcons {
+		&lt;&lt;static&gt;&gt;
+		+draw_item(canvas, index, rect)$
+		+draw_token(canvas, rect)$
+	}
+	class ShopPreview {
+		&lt;&lt;SubViewport&gt;&gt;
+		+show_item(game, index, delta)
+	}
+	class TouchControls {
+		&lt;&lt;Control&gt;&gt;
+		+enabled: bool
+		+shown() bool
+		+label(action) String
+		-set_stick(value)
+		-send(action, pressed)
+	}
+	class SettingsMenu {
+		&lt;&lt;Control&gt;&gt;
+		+page: Page
+		+open()
+		+show_tab(page)
+	}
+	class Preferences {
+		&lt;&lt;RefCounted&gt;&gt;
+		+bindings: Dictionary
+		+video: Dictionary
+		+audio: Dictionary
+		+crosshair: Dictionary
+		+online: Dictionary
+		+load_config()
+		+store_config()
+		+apply_controls()
+		+apply_preset(name)
+	}
+	class Net {
+		&lt;&lt;Node&gt;&gt;
+		+PROTOCOL: int$
+		+role: Role
+		+humans: Dictionary
+		+snapshots: Array
+		+start_server(port, bind, status) Error
+		+join(url, name)
+		+leave()
+		+c_hello() «rpc»
+		+c_state() «rpc»
+		+c_fire() «rpc»
+		+s_snapshot() «rpc»
+		+s_world() «rpc»
+		+s_kill() «rpc»
+	}
+	class Updater {
+		&lt;&lt;Node&gt;&gt;
+		+state: State
+		+version: String
+		+method: String
+		+check(site)
+		+activate()
+		+install() bool
+		+verify(path) bool
+	}
+	class Sfx {
+		&lt;&lt;Node&gt;&gt;
+		+RECIPES: Dictionary$
+		+play(key, point, listener, volume_db)
+		+set_muffle(amount)
+	}
+	Game "1" *-- "1" Hud
+	Game "1" *-- "1" SettingsMenu
+	Game "1" *-- "1" TouchControls
+	Game "1" *-- "1" Preferences
+	Game "1" *-- "1" Net
+	Game "1" *-- "1" Updater
+	Game "1" *-- "0..1" Sfx : synth
+	Hud ..> HudPanels
+	Hud ..> TacticalMap
+	Hud ..> Paper
+	Hud ..> WeaponIcons
+	Hud "1" *-- "1" ShopPreview
+	SettingsMenu ..> Preferences
+	Hud ..> Game : faqat o‘qiydi
+	Net ..> Game : qoidalarni chaqiradi
+</pre></div>
+			<figcaption><b>Izoh.</b> <code>Hud</code> bitta <code>Control</code> bo‘lib, hamma narsani <code>_draw()</code> da chizadi va bosishlarni o‘zi aniqlaydi. Faqat <code>SettingsMenu</code> haqiqiy Control tugunlaridan qurilgan. <code>Sfx</code> sarlavhasiz (headless) ishga tushirilganda yaratilmaydi.</figcaption>
+		</figure>
+	</section>
+
+	<section id="holat">
+		<h2><span class="num">4</span>Holat mashinasi diagrammalari</h2>
+		<p class="lead">O‘yin oqimi aniq holatlar asosida boshqariladi. Menyular alohida saqlanmaydi, ular raund bayroqlaridan hosil qilinadi (<code>menu_screen()</code>).</p>
+
+		<figure class="diagram" id="holat-raund">
+			<div class="bar"><h3>Rasm 7. Seriya va raund oqimi <small>state machine</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+stateDiagram-v2
+	direction LR
+	[*] --> MAIN
+	state "Bosh menyu<br/>MenuScreen.MAIN" as MAIN
+	state "Raund davom etmoqda<br/>running = true" as LIVE {
+		state "Jang" as FIGHT
+		state "Supurish<br/>SWEEP_TIME = 12 s" as SWEEP
+		[*] --> FIGHT
+		FIGHT --> SWEEP : bir jamoa to‘liq yiqildi / begin_sweep()
+		FIGHT --> [*] : vaqt tugadi / TARGET_SCORE / yadro muhrlandi yoki yorildi
+		SWEEP --> [*] : ochkoda o‘zib ketdi yoki vaqt tugadi
+	}
+	state "Pauza<br/>MenuScreen.PAUSE" as PAUSE
+	state "Raund yakuni<br/>MenuScreen.ROUND_END" as RE
+	state "Seriya yakuni<br/>MenuScreen.MATCH_END" as ME
+	MAIN --> LIVE : O‘ynash / build_match(seed)
+	LIVE --> PAUSE : Esc
+	PAUSE --> LIVE : Davom etish
+	PAUSE --> MAIN : Bosh menyuga / return_to_main()
+	LIVE --> RE : end_round()
+	RE --> LIVE : Keyingi raund / next_round()
+	RE --> ME : [round_wins = SERIES_TARGET]
+	ME --> LIVE : Shu xaritada qayta / Yangi o‘yin
+	ME --> MAIN : Bosh menyuga
+	MAIN --> [*] : Chiqish
+</pre></div>
+			<figcaption><b>Izoh.</b> Markaz rejimida raund 70 s davom etadi, 30 ochkogacha o‘ynaladi va seriya 5 g‘alabagacha boradi. Suv yadrosi rejimida raund 105 s, seriya 7 g‘alabagacha boradi va 6-raunddan keyin tomonlar almashadi. Bir jamoa to‘liq yiqilsa, Markaz rejimida raund darhol tugamaydi: tirik qolganlar ochkoda o‘zib ketgandagina g‘alaba qozonadi. Onlayn serverda raundlar <code>ROUND_BREAK</code> tanaffusidan keyin o‘zi almashadi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="holat-yadro">
+			<div class="bar"><h3>Rasm 8. Suv yadrosi <small>CoreMode.State</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+stateDiagram-v2
+	direction LR
+	state "CARRIED<br/>hujumchi olib yuribdi" as CARRIED
+	state "DROPPED<br/>yerda yotibdi" as DROPPED
+	state "PLANTED<br/>nuqtaga o‘rnatilgan" as PLANTED
+	state "SEALED<br/>muhrlandi" as SEALED
+	state "BURST<br/>yorildi" as BURST
+	[*] --> CARRIED : reset_round()
+	CARRIED --> DROPPED : tashuvchi yiqildi
+	DROPPED --> CARRIED : hujumchi yaqinlashdi (1.3 m)
+	CARRIED --> PLANTED : nuqtada PLANT_TIME = 3 s
+	PLANTED --> SEALED : himoyachi SEAL_TIME 8 s (to‘plam bilan 4 s)
+	PLANTED --> BURST : CORE_TIME = 40 s tugadi / leak()
+	SEALED --> [*] : himoyachilar yutdi
+	BURST --> [*] : hujumchilar yutdi
+	note right of DROPPED
+		spotted = himoyachilar ko‘rdimi.
+		Ko‘rsa, ikki himoyachi yadroni qo‘riqlaydi.
+	end note
+	note right of PLANTED
+		Qopqoq: 1.5 s muhrlash +8 s beradi.
+		Suv oqishi yaqin panellarni bukadi.
+	end note
+</pre></div>
+			<figcaption><b>Izoh.</b> Raund holatdan tashqari tirik qolganlar soni bilan ham hal bo‘lishi mumkin (<code>winner()</code>). Himoyachilar yiqilsa, hujumchilar yutadi. Hujumchilar yiqilsa va yadro o‘rnatilmagan bo‘lsa, himoyachilar yutadi. Vaqt tugasa, himoyachilar yutadi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="holat-aktor">
+			<div class="bar"><h3>Rasm 9. Aktorning hayot sikli <small>state machine</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+stateDiagram-v2
+	direction LR
+	state "Bazada<br/>reset_at_base()" as BASE
+	state "Tirik" as ALIVE {
+		state "Harakat" as MOVE
+		state "O‘q otish" as FIRE
+		state "Qayta o‘qlash" as RELOAD
+		state "Ustaxona ochiq" as SHOP
+		[*] --> MOVE
+		MOVE --> FIRE : tetik
+		FIRE --> MOVE
+		FIRE --> RELOAD : magazin bo‘sh
+		MOVE --> RELOAD : R
+		RELOAD --> MOVE : reload_in = 0
+		MOVE --> SHOP : B (Ustaxona)
+		SHOP --> MOVE
+	}
+	state "Yiqilgan<br/>alive = false" as DOWN
+	state "Kuzatuvchi<br/>spectate_ally()" as SPEC
+	[*] --> BASE
+	BASE --> ALIVE
+	ALIVE --> DOWN : take_hit() / hp ≤ 0 / knocked_out()
+	DOWN --> SPEC : o‘yinchi
+	DOWN --> BASE : keyingi raund / revive
+	SPEC --> BASE : keyingi raund
+	ALIVE --> BASE : keyingi raund, jihozlar saqlanadi
+</pre></div>
+			<figcaption><b>Izoh.</b> Yiqilganda aktor qurolini (har biri o‘z magazini bilan <code>WeaponPickup</code>) va muhrlash to‘plamini yerga tashlaydi. <code>record_kill</code> o‘lim xabari, assistlar va statistikani yozadi. Raunddan tirik chiqqanlar jihozini saqlab qoladi (<code>Workshop.carried</code>), Suv yadrosi rejimida tomon almashganda esa saqlanmaydi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="holat-update">
+			<div class="bar"><h3>Rasm 10. O‘yin ichidagi yangilagich <small>Updater.State</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+stateDiagram-v2
+	direction LR
+	state "IDLE" as IDLE
+	state "MANUAL<br/>sayt sahifasini ochadi" as MANUAL
+	state "DOWNLOADING<br/>user://update" as DL
+	state "READY<br/>«o‘rnatish» qatori" as READY
+	state "Qayta ishga tushish" as RESTART
+	state c <<choice>>
+	[*] --> IDLE
+	IDLE --> c : version.json yangiroq
+	IDLE --> [*] : yangi versiya yo‘q
+	c --> DL : [Windows/Linux, papkaga yozsa bo‘ladi yoki .deb + pkexec]
+	c --> MANUAL : [macOS, muharrir, yozib bo‘lmaydi]
+	DL --> READY : hajm va SHA-256 to‘g‘ri
+	DL --> MANUAL : yuklanmadi yoki fayl buzilgan
+	READY --> RESTART : o‘yinchi bosdi / install()
+	READY --> MANUAL : almashtirib bo‘lmadi
+	RESTART --> [*]
+</pre></div>
+			<figcaption><b>Izoh.</b> O‘yin fayli almashtirilganda ishlab turgan binar <code>*.old</code> deb qayta nomlanadi (keyingi ochilishda o‘chiriladi), yangisi uning o‘rniga ko‘chiriladi va o‘yin qayta ishga tushadi. <code>.deb</code> o‘rnatmasida o‘rnatishni <code>pkexec dpkg -i</code> bajaradi.</figcaption>
+		</figure>
+	</section>
+
+	<section id="ketma">
+		<h2><span class="num">5</span>Ketma-ketlik diagrammalari</h2>
+		<p class="lead">Asosiy jarayonlarda obyektlar o‘zaro qanday xabar almashishi.</p>
+
+		<figure class="diagram" id="ketma-otish">
+			<div class="bar"><h3>Rasm 11. Otish, zarar va o‘limni hisobga olish <small>sequence</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+sequenceDiagram
+	autonumber
+	actor P as O‘yinchi
+	participant A as Actor (otuvchi)
+	participant G as Game
+	participant W as WaterDrop
+	participant C as Combat
+	participant T as Actor (nishon)
+	participant TB as TeamBrain
+	P->>A: tetikni bosish
+	A->>A: spread_extent() va shot_direction()
+	A->>G: fire_drop(actor, origin, dir, weapon)
+	G->>W: spawn(...) tomchilar
+	G->>G: emit_noise("shot") va net.queue_shot (server)
+	loop har physics kadri
+		G->>W: step(delta)
+		W->>W: advance(), bosim byudjeti
+		W->>G: carve_smoke(from, to)
+	end
+	alt tomchi hurtbox’ga tegdi
+		W->>T: hit_zone(shape)
+		W->>C: damage(weapon, zone)
+		C-->>W: zarar
+		W->>G: armor_damage(target, zarar, zone)
+		G->>C: absorbed(...)
+		G-->>W: qolgan zarar
+		W->>T: last_attacker, last_weapon, last_zone
+		W->>T: take_hit(zarar, from)
+		T->>G: record_damage(victim, attacker, n)
+		opt hp ≤ 0
+			T->>G: knocked_out(self)
+			G->>G: drop_weapon(), spawn_pickup()
+			G->>G: record_kill(victim): kill_feed, assist
+			G->>TB: perception.teammate_down(point, killer)
+		end
+		W->>G: on_drop_hit(shooter, target, zone, zarar)
+		G-->>P: hit_marker va "hit" ovozi
+	else karton to‘siq (8-qatlam)
+		W->>W: bosimdan cover_cost ayiriladi, tomchi teshib o‘tadi
+	else bino (1-qatlam)
+		W->>W: tomchi to‘xtaydi, dog‘ qoladi
+	end
+</pre></div>
+			<figcaption><b>Izoh.</b> O‘q faqat <code>game.fire_drop</code> orqali otiladi. Zarar faqat serverda yoki oflayn o‘yinda hisoblanadi, mijozda tomchilar zarar bermaydi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="ketma-onlayn">
+			<div class="bar"><h3>Rasm 12. Onlayn otish: mijoz va avtoritar server <small>sequence</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+sequenceDiagram
+	autonumber
+	participant CG as Mijoz: Game
+	participant CN as Mijoz: Net
+	participant SN as Server: Net
+	participant SG as Server: Game
+	participant OC as Boshqa mijozlar
+	CG->>CG: o‘z tomchisini darhol chizadi (zararsiz)
+	CG->>CN: send_fire(index, starts, dirs, muzzle)
+	CN->>SN: rpc c_fire (reliable)
+	activate SN
+	SN->>SN: sender_actor(), tirikmi, qurol bormi
+	SN->>SN: tezlik nazorati (interval × 0.6)
+	SN->>SN: otish nuqtasi ≤ 2.5 m
+	SN->>SG: fire_drop(actor, start, dir, weapon)
+	deactivate SN
+	SG->>SN: queue_shot(...)
+	SG->>SG: zararni hisoblaydi (Rasm 11)
+	SN-->>OC: s_snapshot (20 Hz): aktorlar, otishlar
+	SN-->>CN: s_hit (otuvchiga)
+	SN-->>OC: s_hurt (nishonga)
+	opt o‘ldirildi
+		SN-->>CN: s_kill (hammaga)
+		SN-->>OC: s_kill
+	end
+	CN->>CG: hit_marker, o‘lim xabari
+</pre></div>
+			<figcaption><b>Izoh.</b> Mijoz har kadrda o‘z holatini <code>c_state</code> bilan (30 Hz), o‘q, pichoq, tashlash, xarid va boshqa amallarni alohida so‘rov bilan yuboradi. Server qoidalarni bajarib, snapshotlar (20 Hz), dunyo holati (4 Hz) va jadvalni (1 Hz) tarqatadi. RPC o‘zgarsa, <code>Net.PROTOCOL</code> oshiriladi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="ketma-raund">
+			<div class="bar"><h3>Rasm 13. Raund yakuni va keyingi raund <small>sequence</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+sequenceDiagram
+	autonumber
+	participant G as Game
+	participant CM as CoreMode
+	participant TB as TeamBrain ×2
+	participant AR as Arena
+	participant AC as Actor ×10
+	participant WS as Workshop
+	participant N as Net
+	G->>G: end_round()
+	alt Suv yadrosi rejimi
+		G->>CM: winner()
+		CM-->>G: g‘olib jamoa
+	else Markaz rejimi
+		G->>G: ochkolar, tiriklar, supurish
+	end
+	G->>G: pick_round_mvp(), round_wins++
+	G-)TB: report_round_to_brains() / end_round(won)
+	G->>N: on_round_ended() (server)
+	Note over G: o‘yinchi “Keyingi raund”ni bosadi yoki server tanaffusi tugaydi
+	G->>G: next_round()
+	loop har aktor
+		G->>G: projected_tokens(actor)
+		opt tirik va tomon almashmagan
+			G->>WS: carried(tokens)
+		end
+	end
+	G->>G: reset_round_state()
+	G->>AR: reset_round() / panellar, ko‘priklar, postlar, qutilar
+	G->>AC: reset_at_base()
+	G->>G: begin_mode_round(planned, kept)
+	G->>TB: begin_round() / strategiya, rollar, xarid
+	G->>N: on_round_started() (server)
+</pre></div>
+			<figcaption><b>Izoh.</b> Jetonlar keyingi raundga o‘tadi: daromad, post bonusi va qolgan jetonlar qo‘shiladi. <code>next_round()</code> xaritani qayta qurmaydi, faqat holatni tiklaydi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="ketma-update">
+			<div class="bar"><h3>Rasm 14. O‘yin ichidan yangilanish <small>sequence</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+sequenceDiagram
+	autonumber
+	actor P as O‘yinchi
+	participant G as Game
+	participant U as Updater
+	participant S as Sayt (game.ziro.uz)
+	participant FS as Fayl tizimi
+	G->>U: check(site_url)
+	U->>FS: eski *.old faylni o‘chirish
+	U->>S: GET /version.json
+	S-->>U: version, files, update{windows, linux}
+	alt yangi versiya va avtomatik o‘rnatsa bo‘ladi
+		U->>S: GET downloads/…zip (fonda, oqim bilan)
+		S-->>U: fayl → user://update
+		U->>U: verify(): hajm + SHA-256
+		U->>FS: zipdan binarni chiqarish
+		U->>G: notify("Yangi versiya … yuklandi")
+		P->>G: menyu: “Yangi versiya · o‘rnatish”
+		G->>U: activate()
+		U->>FS: KartonShahar → *.old, yangisini ko‘chirish, chmod 755
+		U->>G: create_process(yangi binar), quit()
+	else macOS yoki xato
+		P->>G: menyu: “yuklab olish”
+		G->>U: activate() / shell_open(sahifa)
+	end
+</pre></div>
+			<figcaption><b>Izoh.</b> Yangilanish faqat eksport qilingan build’da ishlaydi (<code>OS.has_feature("template")</code>), muharrirda Godot binari hech qachon almashtirilmaydi.</figcaption>
+		</figure>
+	</section>
+
+	<section id="faoliyat">
+		<h2><span class="num">6</span>Faoliyat diagrammalari</h2>
+
+		<figure class="diagram" id="faoliyat-xarita">
+			<div class="bar"><h3>Rasm 15. Shaharni seeddan qurish <small>activity</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+flowchart TB
+	s(("●")) --> a0["Arena.build(seed, video)"]
+	a0 --> a1["StreetLayout.new(seed)<br/>attempt = 0"]
+	a1 --> a2["Bazalarni o‘yish<br/>carve_bases()"]
+	a2 --> a3["2–3 yo‘lakni o‘yish<br/>carve_lanes()"]
+	a3 --> a4["Markaz va hovlilar<br/>carve_center(), carve_yards()"]
+	a4 --> a5["Bog‘lovchilar: ko‘cha, darvoza,<br/>tuynuk, ko‘prik — carve_links()"]
+	a5 --> a6["A/B nuqtalari, to‘siq qutilari,<br/>balandliklar, spawnlar"]
+	a6 --> a7["AStar3D yo‘l grafi va lane postlari<br/>build_graph(), place_posts()"]
+	a7 --> d1{"validate()"}
+	d1 -- "≥2 kesishmaydigan yo‘l,<br/>muvozanat, spawnlar bir-birini ko‘rmaydi" --> a8["Geometriyani qurish"]
+	d1 -- "xato" --> d2{"urinishlar<br/>tugadimi?"}
+	d2 -- "yo‘q: attempt++" --> a2
+	d2 -- "ha (12 urinish)" --> a9["FALLBACK_SEED = 27019<br/>bilan generatsiya"]
+	a9 --> a8
+	a8 --> f1["Kataklar geometriyasi va fasadlar<br/>(faqat ochiq tomonlarga)"]
+	a8 --> f2["Panellar, FoldBridge’lar, postlar"]
+	a8 --> f3["Qutilar (RigidBody3D, 16-qatlam)"]
+	f1 & f2 & f3 --> a10["ArenaBatch: MultiMesh plitalari<br/>+ ArrayOccluder3D"]
+	a10 --> e((("◉")))
+	classDef dec fill:#fff7e6,stroke:#d69e2e
+	class d1,d2 dec
+</pre></div>
+			<figcaption><b>Izoh.</b> Xarita markazga nisbatan nuqtaviy simmetrik, shuning uchun ikki jamoa teng sharoitda boshlaydi. Statik bezaklar turi bo‘yicha MultiMesh’ga birlashtiriladi: bu kuchsiz kompyuterlarda chizish chaqiruvlarini (draw call) kamaytiradi.</figcaption>
+		</figure>
+
+		<figure class="diagram" id="faoliyat-bot">
+			<div class="bar"><h3>Rasm 16. Botning bir qadami <small>activity</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+flowchart TB
+	s(("●")) --> b1["TeamBrain.update(delta)<br/>buyruqlar, buklash rejasi, postlar"]
+	b1 --> b2["Actor.bot_step(delta)"]
+	b2 --> b3["Ko‘rish: game.visible_enemy()<br/>+ smoke_between()"]
+	b3 --> b4["Perception: callout, shovqin, o‘limlar"]
+	b4 --> d0{"ActionNet<br/>ulanganmi?"}
+	d0 -- "yo‘q" --> b5["Foydalilik baholari<br/>FOLLOW / ENGAGE / RETREAT / RELOAD /<br/>TRADE / INVESTIGATE / THROW / SEEK"]
+	d0 -- "ha" --> b5n["Tarmoq baholari<br/>(ruxsat etilganlar bilan niqoblangan)"]
+	b5 & b5n --> b6["Gisterezis: joriy harakatga ustunlik"]
+	b6 --> d1{"Harakat"}
+	d1 -- "ENGAGE" --> c1["Nishon olish: aim_error kamayadi,<br/>burst, strafe"] --> c2["shoot_bot() → game.fire_drop()"]
+	d1 -- "THROW" --> c3["game.bot_throw()"]
+	d1 -- "RETREAT" --> c4["find_cover()"]
+	d1 -- "FOLLOW / SEEK" --> c5["route_to_waypoint()<br/>layout.revision o‘zgarsa yo‘l qayta hisoblanadi"]
+	d1 -- "buyruqda fold" --> c6["game.actor_fold()"]
+	c2 & c3 & c4 & c5 & c6 --> e((("◉")))
+	classDef dec fill:#fff7e6,stroke:#d69e2e
+	class d0,d1 dec
+</pre></div>
+			<figcaption><b>Izoh.</b> Qiyinlik darajasi (Oson … Ekstremal) <code>BotBrain.PROFILES</code> orqali reaksiya, nishon xatosi va ehtiyotkorlikni o‘zgartiradi. Yadroni o‘rnatish AI baholariga bog‘liq emas, qat’iy qoida bilan bajariladi.</figcaption>
+		</figure>
+	</section>
+
+	<section id="joylash">
+		<h2><span class="num">7</span>Joylashtirish diagrammasi</h2>
+		<figure class="diagram">
+			<div class="bar"><h3>Rasm 17. Build, sayt va o‘yin serveri <small>deployment</small></h3><div class="tools"></div></div>
+			<div class="canvas"><pre class="mermaid">
+flowchart TB
+	subgraph CLIENTS["«qurilma» O‘yinchilar"]
+		direction LR
+		win["«artefakt»<br/>Windows<br/>NSIS o‘rnatuvchi / zip"]
+		lin["«artefakt»<br/>Linux<br/>.deb / tar.gz"]
+		mac["«artefakt»<br/>macOS<br/>.app zip"]
+		web["«artefakt»<br/>Brauzer: /play<br/>WebAssembly + WebGL 2<br/>kompyuter va telefon"]
+		upd["«komponent»<br/>Updater"]
+	end
+	cf["«tarmoq» Cloudflare<br/>HTTPS + WSS · game.ziro.uz"]:::edge
+	subgraph HOST["«qurilma» Linux server"]
+		direction LR
+		subgraph NGX["«muhit» nginx · faqat lokal"]
+			site["Statik sayt<br/>/ · /uml · /downloads · /play"]
+			vj["/version.json<br/>/status.json"]
+			ws["/ws<br/>WebSocket proksi"]
+		end
+		subgraph SRV["«muhit» systemd xizmati"]
+			gs["KartonShahar.x86_64<br/>--headless --server<br/>avtoritar simulyatsiya"]
+		end
+	end
+	subgraph DEV["«qurilma» Build kompyuteri"]
+		direction LR
+		src["Godot loyihasi<br/>GDScript, assets"] --> rel["tools/release.sh<br/>eksport, paketlash, SHA-256"]
+	end
+	CLIENTS -- "HTTPS: sayt, yuklab olish, yangilanish<br/>WSS: o‘yin" --> cf
+	cf -- "tunnel" --> site
+	cf -- "tunnel" --> vj
+	cf -- "tunnel" --> ws
+	ws --> gs
+	gs -- "status.json" --> vj
+	rel -- "--deploy: sayt, fayllar, version.json" --> site
+	rel -- "Linux build, qayta ishga tushirish" --> gs
+	classDef edge fill:#fff7e6,stroke:#d69e2e,stroke-width:1.5px
+	style CLIENTS fill:#f8fafc,stroke:#94a3b8
+	style HOST fill:#e6f4f5,stroke:#0e7c86
+	style NGX fill:#ffffff,stroke:#94a3b8
+	style SRV fill:#ffffff,stroke:#94a3b8
+	style DEV fill:#f8fafc,stroke:#94a3b8
+</pre></div>
+			<figcaption><b>Izoh.</b> Uchala platformadagi va brauzerdagi (<code>/play</code>) o‘yinchilar bitta serverda o‘ynaydi. Server faqat lokal interfeysda tinglaydi, tashqaridan unga Cloudflare tunneli orqali ulaniladi. <code>release.sh --deploy</code> saytni, yuklab olinadigan fayllarni va server buildini bir martada yangilaydi.</figcaption>
+		</figure>
+	</section>
+
+	<section id="belgilar">
+		<h2><span class="num">8</span>Belgilar izohi</h2>
+		<table class="legend">
+			<tr><th>Belgi</th><th>Ma’nosi</th></tr>
+			<tr><td>A *-- B</td><td>Kompozitsiya: B ni A yaratadi va unga egalik qiladi, A o‘chsa B ham o‘chadi (masalan, Game → Arena).</td></tr>
+			<tr><td>A o-- B</td><td>Agregatsiya: A B larni ro‘yxatda ushlaydi, B lar mustaqil yaratiladi va yo‘q qilinadi (masalan, tashlanadigan granatalar).</td></tr>
+			<tr><td>A --&gt; B</td><td>Assotsiatsiya yoki <code>preload</code> bog‘liqligi.</td></tr>
+			<tr><td>A ..&gt; B</td><td>Foydalanish (use) bog‘liqligi: A B ni chaqiradi, lekin uni saqlamaydi.</td></tr>
+			<tr><td>«Node3D», «RefCounted»</td><td>Godot’dagi bazaviy tur. «static» faqat statik funksiyalardan iborat yordamchi skript.</td></tr>
+			<tr><td>+ nom$</td><td>Statik a’zo (sinf darajasida, masalan <code>Workshop.STOCK</code>).</td></tr>
+			<tr><td>"1", "0..*", "10"</td><td>Ko‘plik: nechta obyekt bog‘langani.</td></tr>
+			<tr><td>[shart]</td><td>Holat yoki faoliyat diagrammasidagi o‘tish sharti.</td></tr>
+		</table>
+	</section>
+
+	</main>
+</div>
+
+<footer>
+	<span>Karton shahar · UML modeli · v0.13 · manba koddan (scripts/*.gd) tuzilgan</span>
+	<span><a href="../">← Bosh sahifa</a></span>
+</footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true">
+	<div class="sheet">
+		<div class="vbar"><div><b id="vtitle"></b><span>g‘ildirak bilan kattalashtirish, sichqoncha bilan surish</span></div>
+			<div><button id="vfit">Moslash</button><button id="v100">1:1</button><button id="vclose">Yopish ✕</button></div></div>
+		<div class="stage" id="stage"><div id="vcontent"></div></div>
+	</div>
+</div>
+
+<script src="mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+	startOnLoad: false,
+	securityLevel: "strict",
+	theme: "base",
+	fontFamily: "Inter, Segoe UI, system-ui, Roboto, Arial, sans-serif",
+	themeVariables: {
+		fontSize: "14px",
+		primaryColor: "#eef3f8",
+		primaryTextColor: "#0f172a",
+		primaryBorderColor: "#475569",
+		secondaryColor: "#f8fafc",
+		tertiaryColor: "#ffffff",
+		lineColor: "#475569",
+		textColor: "#0f172a",
+		mainBkg: "#eef3f8",
+		clusterBkg: "#f8fafc",
+		clusterBorder: "#94a3b8",
+		noteBkgColor: "#fffbea",
+		noteBorderColor: "#d6c27a",
+		noteTextColor: "#1f2937",
+		actorBkg: "#e9eef4",
+		actorTextColor: "#0f172a",
+		actorBorder: "#334155",
+		actorLineColor: "#94a3b8",
+		signalColor: "#334155",
+		signalTextColor: "#0f172a",
+		labelBoxBkgColor: "#e6f4f5",
+		labelBoxBorderColor: "#0e7c86",
+		labelTextColor: "#0f172a",
+		loopTextColor: "#0e7c86",
+		activationBkgColor: "#e6f4f5",
+		activationBorderColor: "#0e7c86",
+		sequenceNumberColor: "#ffffff",
+		edgeLabelBackground: "#ffffff",
+		classText: "#0f172a"
+	},
+	flowchart: { curve: "basis", htmlLabels: true, padding: 14, nodeSpacing: 36, rankSpacing: 48 },
+	sequence: { mirrorActors: false, actorMargin: 60, messageMargin: 34, boxMargin: 8, noteMargin: 10 },
+	class: { padding: 10 },
+	state: { padding: 10 }
+});
+
+const viewer = document.getElementById("viewer");
+const stage = document.getElementById("stage");
+const content = document.getElementById("vcontent");
+let view = { x: 0, y: 0, k: 1 };
+
+function apply() { content.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`; }
+function fit() {
+	const svg = content.querySelector("svg");
+	if (!svg) return;
+	const w = svg.viewBox.baseVal.width || svg.getBBox().width, h = svg.viewBox.baseVal.height || svg.getBBox().height;
+	svg.setAttribute("width", w); svg.setAttribute("height", h); svg.style.maxWidth = "none";
+	const k = Math.min(stage.clientWidth / w, stage.clientHeight / h) * 0.95;
+	view = { k, x: (stage.clientWidth - w * k) / 2, y: (stage.clientHeight - h * k) / 2 };
+	apply();
+}
+function openViewer(figure) {
+	content.innerHTML = "";
+	content.appendChild(figure.querySelector(".canvas svg").cloneNode(true));
+	document.getElementById("vtitle").textContent = figure.querySelector("h3").firstChild.textContent.trim();
+	viewer.classList.add("open");
+	document.body.style.overflow = "hidden";
+	fit();
+}
+function closeViewer() { viewer.classList.remove("open"); document.body.style.overflow = ""; }
+document.getElementById("vclose").onclick = closeViewer;
+document.getElementById("vfit").onclick = fit;
+document.getElementById("v100").onclick = () => { view.k = 1; apply(); };
+viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
+stage.addEventListener("wheel", e => {
+	e.preventDefault();
+	const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+	const k = Math.min(Math.max(view.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 0.1), 8);
+	view.x = mx - (mx - view.x) * k / view.k; view.y = my - (my - view.y) * k / view.k; view.k = k; apply();
+}, { passive: false });
+let drag = null;
+stage.addEventListener("pointerdown", e => { drag = { x: e.clientX - view.x, y: e.clientY - view.y }; stage.classList.add("drag"); stage.setPointerCapture(e.pointerId); });
+stage.addEventListener("pointermove", e => { if (drag) { view.x = e.clientX - drag.x; view.y = e.clientY - drag.y; apply(); } });
+stage.addEventListener("pointerup", () => { drag = null; stage.classList.remove("drag"); });
+
+function download(figure, index) {
+	const svg = figure.querySelector(".canvas svg");
+	if (!svg) return;
+	const clone = svg.cloneNode(true);
+	clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+	const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n', clone.outerHTML], { type: "image/svg+xml" });
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(blob);
+	a.download = `karton-shahar-uml-${String(index + 1).padStart(2, "0")}.svg`;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+document.querySelectorAll("figure.diagram").forEach((figure, index) => {
+	const tools = figure.querySelector(".tools");
+	const full = document.createElement("button");
+	full.textContent = "Kattalashtirish";
+	full.onclick = () => openViewer(figure);
+	const save = document.createElement("button");
+	save.textContent = "SVG";
+	save.title = "SVG faylini yuklab olish";
+	save.onclick = () => download(figure, index);
+	tools.append(full, save);
+});
+
+mermaid.run({ querySelector: "pre.mermaid" }).catch(err => console.error(err));
+
+// Mundarijada joriy bo‘limni belgilash.
+const links = [...document.querySelectorAll("nav.toc a")];
+const targets = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const spy = new IntersectionObserver(entries => {
+	entries.forEach(entry => {
+		if (!entry.isIntersecting) return;
+		links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+	});
+}, { rootMargin: "-20% 0px -70% 0px" });
+targets.forEach(t => spy.observe(t));
+</script>
+</body>
+</html>

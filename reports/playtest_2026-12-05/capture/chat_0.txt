@@ -1,0 +1,25 @@
+[t1 Y1] Y1: I push center with rifle. Y3 take lane 2 flank.
+[t1 Y3] Y3: going center with the team. Y1 take the lane with me.
+[t3 Y1] Y1: Y4 down at L2 middle. Holding L2 own, rifle ready.
+[t3 Y3] Y3: Y4 down at L2 middle. Enemy seen at (7,12). Holding L1 with Y0, Y1 do not push alone.
+[t4 Y1] Y1: Marjon has center 3.1 pts. Y3 and Y0 hold L1, I hold L2. Retake when Y2 joins.
+[t5 Y3] Y3: Y2 and Y4 down. Going center now, Y1 and Y0 push with me, all in.
+[t7 Y1] Y1: R2 all five go center together, no split. Y3 leads, I follow with rifle.
+[t7 Y3] Y3: Round 2. No lone pushes: we move as one group, first to L2 middle, Y1 leads.
+[t9 Y1] Y1: flash on enemy at 7,12, pushing in behind it.
+[t9 Y3] Y3: moving to L2 middle (7,8) with Y1 and Y4. Enemy at 7,12.
+[t10 Y3] Y3: 3 of their 5 are down. Pushing center now, Y0 and Y2 come up.
+[t11 Y1] Y1: out, spectating. Y3 push center, Y2 and Y0 come up, 1 enemy left.
+[t11 Y3] Y3: 4 down on their side, only 1 left. Taking center.
+[t16 Y1] Y1: R3, we are 0-2 down. Stay grouped, hold the middle and do not chase lone enemies.
+[t16 Y3] Y3: Round 3. Same plan: grouped push, Y1 leads to L2 middle, then center together.
+[t18 Y3] Y3: enemy at 7,12. Y1 Y2 Y4 hit it together from 7,8, I cover from 7,6.
+[t19 Y1] Y1: out. Y3 hold middle with Y2, Y0 flank from L3. Use smoke on 7,9 if they push.
+[t23 Y1] Y1: R4, 0-3. Group up on L2 middle, no lone pushes. Y3 take the centre once the lane is clear.
+[t23 Y3] Y3: R4 we hold L2 own first as one block and let them walk into us. Y1 and Y0 with me, no solo peeks.
+[t24 Y1] Y1: agreed, Y3 plan. Block at L2 own, no solo peeks.
+[t26 Y1] Y1: one enemy sits in centre alone and is scoring. Push center now with Y3, we kill the lone one.
+[t26 Y3] Y3: 1 down on their side. Y1 we push center now, Y0 Y2 Y4 come back from L1 via L2.
+[t29 Y1] Y1: R5, must win. Everyone to centre together, first contact at L2 middle, then take centre.
+[t29 Y3] Y3: R5 is match point. Everyone to L2 middle together, Y0 Y2 Y4 do not go via L1 this time.
+[t31 Y1] Y1: enemy at 7,12 in front of centre. Y0 Y2 push together with me now.

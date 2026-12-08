@@ -1,0 +1,20 @@
+[t1 Y1] Y1: Core goes A via the centre lane. I will cover the A approach with Y3 on the right side.
+[t1 Y3] Y3: keeping R-24 loadout. Y2 carries core to A, I support A. Y1 take B flank?
+[t3 Y1] Y1: 2 enemies down. Pushing with Y2 through middle; I take the B flank after the middle is clear.
+[t5 Y1] Y1: Core is planned for B this round. I take the B flank, Y3 covers the middle exit.
+[t5 Y3] Y3: round 2 core goes B. I hold B-side with R-24, Y1 flank via the B approach.
+[t8 Y1] Y1: I am at B on 29 HP, holding the corner. 3 enemies seen at A (8,13)-(8,14). Y2 and team, push B with me, do not walk into A alone.
+[t8 Y3] Y3: enemies on A and B both. Y2 carrying, I push B with Y4. Y1 hurt, pull back to B.
+[t9 Y3] Y3: 1 enemy left at A (8,14). Y2 plant B now, I clear A.
+[t10 Y3] Y3: core planted B, 33s. Y4 and I hold B against the seal. Y2 cover the B entrance.
+[t12 Y1] Y1: Round 3 core goes A again. I take the A approach with Y3, Y2 carries down the centre lane.
+[t12 Y3] Y3: round 3 we attack again, core to A. I support A on the right side, Y1 cover the middle.
+[t17 Y1] Y1: We defend now. Keep together on A. Do not clump in L1 middle; spread on A and B, and smoke the carrier path.
+[t17 Y3] Y3: we defend now. Core comes to A (5,6) near our side. I hold A with Y1, Y0 cover L1 middle. Dont chase, seal once they plant.
+[t22 Y1] Y1: Core planted on B, 34s. Y3 and Y0 seal B now. I am at 3 HP, going to B to help the seal.
+[t22 Y3] Y3: core planted B, 34s. Going to seal B now, Y0 and Y1 cover me.
+[t26 Y1] Y1: Round 5 we defend. Spread across A and B, do not clump in L1. Seal as soon as they plant.
+[t26 Y3] Y3: round 5 still defend, 3-1 up. Stay grouped on A, no solo walks to B. Smoke the B approach when they plant.
+[t29 Y3] Y3: planted B 37s. Flash B, I seal now. Y0 cover me from A.
+[t33 Y1] Y1: Round 6, we are up 4-1. Hold A, seal fast, no solo pushes.
+[t33 Y3] Y3: last round defend, 4-1 up. Same plan: group on A, seal fast on plant. Y1 hold A corner.

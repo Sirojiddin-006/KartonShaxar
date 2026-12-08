@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karton shahar · Sodda sxema</title>
+<meta name="description" content="Karton shahar o‘yini qanday tuzilgani: bitta sodda sxemada.">
+<link rel="icon" href="../../favicon.ico">
+<style>
+:root {
+	--ink: #0f172a;
+	--text: #334155;
+	--muted: #64748b;
+	--line: #e2e8f0;
+	--page: #f4f6f9;
+	--accent: #0e7c86;
+	--head: #12202f;
+	--sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.6 var(--sans); color: var(--text); background: var(--page); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header { background: var(--head); color: #e2e8f0; }
+header .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 32px 28px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+header .eyebrow { font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #7dd3c8; }
+header h1 { margin: 10px 0 6px; font-size: 30px; color: #fff; font-weight: 650; letter-spacing: -.01em; }
+header p { margin: 0; color: #b6c2d1; max-width: 720px; }
+header .switch a { display: inline-block; color: #fff; border: 1px solid #3b4b5e; border-radius: 8px; padding: 8px 14px; font-size: 14px; }
+header .switch a:hover { border-color: #7dd3c8; text-decoration: none; }
+main { max-width: 1280px; margin: 0 auto; padding: 28px 32px 56px; }
+figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); overflow: hidden; }
+figure .canvas { padding: 24px; overflow-x: auto; text-align: center; }
+figure .canvas svg { max-width: 100%; height: auto; }
+pre.mermaid { margin: 0; color: transparent; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 22px; }
+.step { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.step b { display: block; color: var(--ink); margin-bottom: 4px; }
+.step .n { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; align-items: center; justify-content: center; margin-right: 8px; }
+.step p { margin: 0; font-size: 14.5px; }
+footer { max-width: 1280px; margin: 0 auto; padding: 18px 32px 40px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 800px) { header .wrap, main, footer { padding-left: 16px; padding-right: 16px; } }
+@media print { header .switch { display: none; } body { background: #fff; } header { background: #fff; color: #000; } header h1 { color: #000; } }
+</style>
+</head>
+<body>
+
+<header>
+	<div class="wrap">
+		<div>
+			<div class="eyebrow">Sodda sxema · v0.13</div>
+			<h1>Karton shahar qanday ishlaydi?</h1>
+			<p>Butun o‘yin bitta rasmda: kim o‘ynaydi, o‘yin qaysi qismlardan iborat va bir raund qanday o‘tadi.</p>
+		</div>
+		<div class="switch"><a href="../">Batafsil UML (17 diagramma) →</a></div>
+	</div>
+</header>
+
+<main>
+	<figure>
+		<div class="canvas"><pre class="mermaid">
+flowchart TB
+	PLAYER(["👤 <b>O‘yinchi</b><br/>klaviatura va sichqoncha"]):::people
+
+	subgraph GAME["🎮 Karton shahar o‘yini"]
+		BRAIN["⚙️ <b>O‘yin boshqaruvchisi</b><br/>qoidalar, vaqt, hisob, g‘olib"]:::main
+		SCREEN["🖥️ <b>Ekran va ovoz</b><br/>menyu, hisob, mini-xarita"]
+		CITY["🏙️ <b>Karton shahar</b><br/>har gal yangi xarita"]
+		TEAMS["👥 <b>Ikki jamoa · 5 ga 5</b><br/>siz + 4 bot  ⚔️  5 bot"]
+		BOTS["🤖 <b>Bot aqli</b><br/>jamoa rejasi va qarorlar"]
+		WEAP["💧 <b>Suv qurollari</b><br/>to‘pponcha, avtomat, snayper,<br/>granata, tutun"]
+
+		subgraph ROUND["🔁 Har bir raund"]
+			R1["① <b>Ustaxona</b><br/>qurol va jihoz olish"] --> R2["② <b>Jang</b><br/>markazni egallash<br/>yoki suv yadrosi"]
+			R2 --> R3["③ <b>Raund yakuni</b><br/>g‘olib, jetonlar"]
+			R3 -- "keyingi raund" --> R1
+		end
+
+		BRAIN -- "quradi" --> CITY
+		BRAIN -- "boshqaradi" --> ROUND
+		CITY --> TEAMS
+		BOTS -- "o‘ylaydi" --> TEAMS
+		TEAMS -- "otadi" --> WEAP
+		BRAIN -- "chizadi" --> SCREEN
+	end
+
+	SERVER[("☁️ <b>game.ziro.uz</b><br/>onlayn server · sayt · yangilanishlar")]:::cloud
+	FRIENDS(["🌐 <b>Boshqa o‘yinchilar</b><br/>internet orqali"]):::people
+
+	PLAYER -- "o‘ynaydi" --> BRAIN
+	SCREEN -. "ko‘radi va eshitadi" .-> PLAYER
+	GAME <--> SERVER
+	FRIENDS -- "birga o‘ynaydi" --> SERVER
+
+	classDef people fill:#12202f,color:#ffffff,stroke:#12202f
+	classDef main fill:#e6f4f5,stroke:#0e7c86,stroke-width:2px,color:#0f172a
+	classDef cloud fill:#fff7e6,stroke:#d69e2e,stroke-width:1.5px,color:#0f172a
+	style GAME fill:#f8fafc,stroke:#64748b,stroke-width:1.5px
+	style ROUND fill:#ffffff,stroke:#0e7c86,stroke-dasharray:5 4
+</pre></div>
+	</figure>
+
+	<div class="steps">
+		<div class="step"><b><span class="n">1</span>Shahar quriladi</b><p>Har o‘yinda kartondan yangi shahar paydo bo‘ladi: ko‘chalar, darvozalar, buklanadigan ko‘priklar. Ikki jamoa uchun xarita teng qilib quriladi.</p></div>
+		<div class="step"><b><span class="n">2</span>Jamoalar tayyorlanadi</b><p>Siz va 4 ta bot bir jamoada, qarshida 5 ta bot. Raund boshida ustaxonadan jetonga qurol va jihoz olinadi.</p></div>
+		<div class="step"><b><span class="n">3</span>Jang bo‘ladi</b><p>Maqsad: markazni egallab ochko yig‘ish yoki suv yadrosini olib borish va himoya qilish. Botlar jamoa bo‘lib reja tuzadi.</p></div>
+		<div class="step"><b><span class="n">4</span>G‘olib aniqlanadi</b><p>Raund tugagach, g‘olib jamoa ochko oladi va keyingi raund boshlanadi. Kerakli sondagi raundni birinchi yutgan jamoa seriyada g‘olib bo‘ladi.</p></div>
+	</div>
+</main>
+
+<footer>
+	<span>Karton shahar · sodda sxema · v0.13</span>
+	<span><a href="../">Batafsil UML</a> · <a href="../../">Bosh sahifa</a></span>
+</footer>
+
+<script src="../mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+	startOnLoad: false,
+	securityLevel: "strict",
+	theme: "base",
+	fontFamily: "Inter, Segoe UI, system-ui, Roboto, Arial, sans-serif",
+	themeVariables: {
+		fontSize: "16px",
+		primaryColor: "#eef3f8",
+		primaryTextColor: "#0f172a",
+		primaryBorderColor: "#475569",
+		lineColor: "#475569",
+		clusterBkg: "#f8fafc",
+		clusterBorder: "#94a3b8",
+		edgeLabelBackground: "#ffffff"
+	},
+	flowchart: { curve: "basis", htmlLabels: true, padding: 16, nodeSpacing: 40, rankSpacing: 56 }
+});
+mermaid.run({ querySelector: "pre.mermaid" });
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+/* Karton shahar site: the same paper pieces as the game's UI (cut from assets/ui/paper_atlas.png
+   by tools/site/build_site_assets.py), 9-sliced with border-image like scripts/paper.gd does. */
+
+@font-face {
+	font-family: "Patrick Hand";
+	src: url("fonts/PatrickHand-Regular.ttf") format("truetype");
+	font-display: swap;
+}
+
+:root {
+	--ink: #243447;
+	--ink-soft: #5a6676;
+	--teal: #1f7a72;
+	--red: #c0392b;
+	--ochre: #b7791f;
+	--blue: #2f5d9e;
+	--chalk: #fbf4e4;
+	--hand: "Patrick Hand", "Comic Sans MS", "Segoe Print", cursive;
+	--mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+	margin: 0;
+	font-family: var(--hand);
+	font-size: 20px;
+	line-height: 1.4;
+	color: var(--ink);
+	background: linear-gradient(rgba(122, 88, 48, 0.42), rgba(92, 64, 34, 0.5)), url("img/paper/board.jpg") repeat;
+	background-size: 420px;
+}
+
+a { color: var(--blue); }
+b { color: #1b2836; }
+.mono, code, pre, kbd { font-family: var(--mono); font-size: 0.78em; }
+.small { font-size: 0.85em; color: var(--ink-soft); }
+
+/* ---- paper pieces ----------------------------------------------------------------------- */
+
+.sheet, .torn, .notebook, .note, .ticket, .label-card, .kraft, .polaroid, .scrap-title, .btn {
+	border-style: solid;
+}
+
+.sheet {
+	border-width: 34px;
+	border-image: url("img/paper/sheet.png") 34 fill / 34px / 12px round;
+	padding: 6px 10px;
+}
+
+.notebook {
+	border-width: 80px 40px 40px 80px;
+	border-image: url("img/paper/notebook.png") 80 40 40 80 fill / 80px 40px 40px 80px / 10px round;
+	padding: 0 12px 6px 6px;
+}
+
+.torn {
+	border-width: 28px;
+	border-image: url("img/paper/torn.png") 28 fill / 28px / 9px stretch;
+	padding: 4px 10px;
+}
+.torn.lined { border-image-source: url("img/paper/torn_lined.png"); }
+.torn.news { border-image-source: url("img/paper/torn_news.png"); }
+
+.label-card {
+	border-width: 26px;
+	border-image: url("img/paper/label.png") 26 fill / 26px / 10px stretch;
+	padding: 0 8px;
+}
+
+.note {
+	position: relative;
+	border-width: 40px;
+	border-image: url("img/paper/note.png") 40 fill / 40px / 8px stretch;
+	padding: 0 6px;
+}
+.note.yellow { filter: sepia(0.55) saturate(2.2) hue-rotate(-8deg) brightness(1.02); }
+.note.mint { filter: sepia(0.4) saturate(1.6) hue-rotate(95deg) brightness(1.03); }
+.note.coral { filter: sepia(0.5) saturate(2.4) hue-rotate(-40deg) brightness(1.03); }
+.note.blue { filter: sepia(0.4) saturate(1.8) hue-rotate(160deg) brightness(1.03); }
+
+.ticket {
+	border-width: 50px;
+	border-image: url("img/paper/ticket.png") 50 fill / 50px / 10px stretch;
+	padding: 0 10px;
+}
+
+.btn {
+	display: inline-block;
+	border-width: 22px;
+	border-image: url("img/paper/button.png") 22 fill / 22px / 9px stretch;
+	padding: 0 14px;
+	color: var(--teal);
+	font-size: 1.15em;
+	text-decoration: none;
+	line-height: 1.2;
+	transition: transform 0.12s;
+}
+.btn:hover { transform: rotate(-1.2deg) scale(1.03); color: var(--red); }
+.btn.big { font-size: 1.6em; }
+
+.tape {
+	position: absolute;
+	top: -18px;
+	left: 50%;
+	width: 140px;
+	height: 36px;
+	margin-left: -70px;
+	background: url("img/paper/tape.png") center / 100% 100%;
+	transform: rotate(-3deg);
+	opacity: 0.92;
+	z-index: 2;
+}
+
+.pin {
+	position: absolute;
+	top: -26px;
+	left: 50%;
+	width: 36px;
+	height: 36px;
+	margin-left: -18px;
+	background: url("img/paper/pin.png") center / contain no-repeat;
+	z-index: 2;
+}
+
+.tilt-l { transform: rotate(-1.4deg); }
+.tilt-r { transform: rotate(1.3deg); }
+.tilt-l2 { transform: rotate(-0.6deg); }
+.tilt-r2 { transform: rotate(0.7deg); }
+
+/* ---- top bar ---------------------------------------------------------------------------- */
+
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	padding: 6px 28px;
+	background: url("img/paper/kraft.png") center / cover;
+	box-shadow: 0 3px 10px rgba(30, 18, 6, 0.45);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--chalk); text-decoration: none; font-size: 1.6em; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.topbar nav a { color: var(--chalk); text-decoration: none; font-size: 1.05em; }
+.topbar nav a:hover { text-decoration: underline wavy #f3c26b; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; }
+
+/* ---- hero -------------------------------------------------------------------------------- */
+
+.hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	grid-template-rows: auto auto;
+	gap: 28px 34px;
+	align-items: start;
+	margin-top: 10px;
+}
+.hero-page { grid-row: 1 / span 2; }
+.hero h1 {
+	margin: 0;
+	font-weight: normal;
+	font-size: 3.4em;
+	line-height: 1.1;
+	color: var(--ink);
+	text-decoration: underline 3px var(--red);
+	text-underline-offset: 10px;
+}
+.lead { font-size: 1.22em; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin: 18px 0 6px; }
+.hand-note { color: var(--ink-soft); }
+.version-line { color: var(--ink-soft); }
+
+.polaroid {
+	position: relative;
+	margin: 0;
+	border-width: 34px;
+	border-image: url("img/paper/sheet.png") 34 fill / 34px / 12px stretch;
+	padding: 0 0 2px;
+}
+.polaroid img { display: block; width: 100%; height: auto; border: 1px solid rgba(0, 0, 0, 0.25); }
+.polaroid figcaption { text-align: center; color: var(--ink-soft); padding-top: 6px; }
+
+.server-note { max-width: 330px; justify-self: center; transform: rotate(-2deg); }
+.server-note h3 { margin: 4px 0 2px; color: var(--red); font-weight: normal; font-size: 1.4em; }
+.server-note p { margin: 4px 0; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; background: #999; }
+.dot.on { background: #2fa36b; box-shadow: 0 0 6px #2fa36b; }
+.dot.off { background: var(--red); }
+
+/* ---- sections ---------------------------------------------------------------------------- */
+
+.section { margin-top: 64px; scroll-margin-top: 90px; }
+
+.scrap-title {
+	display: inline-block;
+	margin: 0 0 22px;
+	border-width: 28px;
+	border-image: url("img/paper/torn_news.png") 28 fill / 28px / 9px stretch;
+	padding: 0 14px;
+	font-weight: normal;
+	font-size: 1.9em;
+	color: var(--ink);
+	transform: rotate(-1.5deg);
+}
+
+.features { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px; }
+.features h3 { margin: 6px 0 2px; color: var(--teal); font-weight: normal; font-size: 1.35em; }
+.features p { margin: 4px 0 6px; }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px 26px; }
+.gallery .polaroid { border-width: 24px; border-image-width: 24px; }
+.gallery a { display: block; cursor: zoom-in; }
+.gallery .polaroid:hover { transform: rotate(0deg) scale(1.03); z-index: 3; }
+
+.kraft-board {
+	border-style: solid;
+	border-width: 30px;
+	border-image: url("img/paper/kraft.png") 30 fill / 30px / 11px round;
+	padding: 6px 18px 2px;
+}
+.chalk { color: var(--chalk); font-weight: normal; font-size: 2.2em; margin: 0; }
+.chalk-sub { color: #f0e2c4; }
+.chalk-link { color: #ffe08a; }
+
+.downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin: 18px 0; }
+.ticket h3 { margin: 0; font-weight: normal; font-size: 1.7em; color: var(--ink); }
+.ticket .req { margin: 0 0 10px; color: var(--ink-soft); }
+.ticket .file { margin: 8px 0 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+.ticket ol { padding-left: 22px; margin: 10px 0 6px; }
+.ticket li { margin: 3px 0; }
+.ticket .alt { display: inline-block; margin-top: 4px; color: var(--ink-soft); }
+.ticket.mine { transform: rotate(-1deg) scale(1.02); }
+.ticket.mine h3::after { content: "sizning tizimingiz"; display: block; color: var(--red); font-size: 0.55em; line-height: 1; }
+.ticket.missing .btn { pointer-events: none; opacity: 0.5; }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 22px; margin-bottom: 28px; }
+.steps .num { display: block; font-size: 2em; color: var(--red); line-height: 1; margin-top: 2px; }
+.steps p { margin: 4px 0 10px; }
+.online-rules h3, .changelog h3 { margin: 8px 0 4px; font-weight: normal; color: var(--teal); font-size: 1.35em; }
+.online-rules ul, .changelog ul { margin: 4px 0 14px; padding-left: 22px; }
+.changelog .date { color: var(--ink-soft); font-size: 0.75em; }
+.changelog li { line-height: 32px; }
+
+.controls table { width: 100%; border-collapse: collapse; }
+.controls td { padding: 6px 8px; border-bottom: 1px dashed rgba(36, 52, 71, 0.25); vertical-align: middle; }
+.controls td:nth-child(odd) { white-space: nowrap; width: 1%; }
+kbd {
+	display: inline-block;
+	min-width: 1.8em;
+	margin: 1px 2px;
+	padding: 1px 6px;
+	text-align: center;
+	color: var(--ink);
+	background: #fbf7ec;
+	border: 1px solid #b9ad94;
+	border-bottom-width: 3px;
+	border-radius: 5px;
+}
+
+.faq { display: grid; gap: 14px; }
+.faq summary { cursor: pointer; font-size: 1.15em; color: var(--ink); padding: 2px 0; }
+.faq details[open] summary { color: var(--red); }
+.faq p { margin: 6px 0 10px; }
+pre { white-space: pre-wrap; background: rgba(36, 52, 71, 0.07); padding: 8px 10px; border-radius: 4px; }
+
+.footer {
+	margin-top: 40px;
+	padding: 18px;
+	text-align: center;
+	color: var(--chalk);
+	background: url("img/paper/kraft.png") center / cover;
+}
+
+.lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(20, 14, 8, 0.82);
+	cursor: zoom-out;
+}
+.lightbox[hidden] { display: none; }
+.lightbox img { max-width: 94vw; max-height: 90vh; border: 14px solid #fbf7ec; box-shadow: 0 10px 40px #000; }
+
+@media (max-width: 860px) {
+	body { font-size: 18px; }
+	.hero { grid-template-columns: 1fr; }
+	.hero-page { grid-row: auto; }
+	.hero h1 { font-size: 2.6em; }
+	.notebook { border-width: 80px 22px 30px 40px; border-image-width: 80px 22px 30px 40px; }
+	.topbar { padding: 6px 14px; }
+}

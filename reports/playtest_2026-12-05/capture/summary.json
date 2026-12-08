@@ -1,0 +1,142 @@
+{
+  "commands": {
+    "M1": 34,
+    "M3": 34,
+    "Y1": 34,
+    "Y3": 34
+  },
+  "rejected": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  },
+  "rounds": [
+    {
+      "alive": [
+        3,
+        5
+      ],
+      "duration": 28.3,
+      "folds": 0,
+      "kills": [
+        2,
+        0
+      ],
+      "result": "Marjon g‘olib",
+      "round": 1,
+      "scores": [
+        0.0,
+        20.0
+      ],
+      "strategies": [
+        "Sekin nazorat",
+        "Soxta hujum"
+      ],
+      "text": "Marjon g‘olib in 28 s (Yalpiz lost 2, Marjon lost 0; AI strategies Sekin nazorat / Soxta hujum)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        0,
+        1
+      ],
+      "duration": 43.8,
+      "folds": 0,
+      "kills": [
+        5,
+        4
+      ],
+      "result": "Marjon g‘olib",
+      "round": 2,
+      "scores": [
+        11.1,
+        1.0
+      ],
+      "strategies": [
+        "Sekin nazorat",
+        "Soxta hujum"
+      ],
+      "text": "Marjon g‘olib in 44 s (Yalpiz lost 5, Marjon lost 4; AI strategies Sekin nazorat / Soxta hujum)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        1,
+        3
+      ],
+      "duration": 34.3,
+      "folds": 0,
+      "kills": [
+        4,
+        2
+      ],
+      "result": "Marjon g‘olib",
+      "round": 3,
+      "scores": [
+        0.0,
+        20.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Soxta hujum"
+      ],
+      "text": "Marjon g‘olib in 34 s (Yalpiz lost 4, Marjon lost 2; AI strategies Soxta hujum / Soxta hujum)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        4,
+        3
+      ],
+      "duration": 29.3,
+      "folds": 0,
+      "kills": [
+        1,
+        2
+      ],
+      "result": "Marjon g‘olib",
+      "round": 4,
+      "scores": [
+        0.0,
+        20.0
+      ],
+      "strategies": [
+        "Bo‘linib kirish",
+        "Soxta hujum"
+      ],
+      "text": "Marjon g‘olib in 29 s (Yalpiz lost 1, Marjon lost 2; AI strategies Bo‘linib kirish / Soxta hujum)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        1,
+        5
+      ],
+      "duration": 29.1,
+      "folds": 0,
+      "kills": [
+        4,
+        0
+      ],
+      "result": "Marjon g‘olib",
+      "round": 5,
+      "scores": [
+        0.0,
+        20.0
+      ],
+      "strategies": [
+        "Sekin nazorat",
+        "Soxta hujum"
+      ],
+      "text": "Marjon g‘olib in 29 s (Yalpiz lost 4, Marjon lost 0; AI strategies Sekin nazorat / Soxta hujum)",
+      "winner": 1
+    }
+  ],
+  "timeouts": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  }
+}

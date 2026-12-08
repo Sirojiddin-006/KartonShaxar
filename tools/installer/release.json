@@ -1,0 +1,11 @@
+{
+	"version": "0.16",
+	"changes": [
+		"Hisob: login va parol bilan kirish yoki ro‘yxatdan o‘tish (Bosh menyu → “Hisobga kirish”). Sessiya 30 kun saqlanadi, har kirganda uzayadi; onlaynda hisob nomingiz bilan o‘ynaysiz.",
+		"Telefonda giroskop bilan nishonga olish: telefonni burib qaraysiz (Sozlamalar → Boshqaruv: Doim / Faqat nishonda / O‘chiq va sezgirlik).",
+		"Telefon tugmalarining yangi joylashuvi: chap tomonda ikkinchi “O‘q” tugmasi, o‘ng qo‘l uchun ixcham halqa.",
+		"“Tugmalarni joylashtirish” rejimi: har bir tugmani barmoq bilan surish, kattalashtirish, kichraytirish, yashirish va shaffofligini o‘zgartirish.",
+		"Brauzerda tezlik: telefon ekrani endi 3 baravar emas, 1.5 baravar zichlikda chiziladi (piksellar ~4 baravar kam). Grafika → “Brauzer ekran aniqligi” bilan o‘zgartiriladi.",
+		"Burchakda FPS ko‘rsatkichi (telefonda avtomatik yoqilgan; Grafika → “FPS ko‘rsatish”)."
+	]
+}

@@ -1,0 +1,10 @@
+# Godot editor cache
+.godot/
+# Release builds (tools/release.sh)
+build/
+# Local outputs of training and playtest runs
+overnight_out/
+reports/playtest_2026-12-06/
+# Local Claude Code settings
+.claude/settings.local.json
+*.tmp

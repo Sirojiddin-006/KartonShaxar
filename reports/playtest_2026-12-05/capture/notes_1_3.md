@@ -1,0 +1,6 @@
+- r1 t6 (round_end): R1: Won in 28s, lost 0 men, 2 enemy kills. Zone scoring is fast (20 pts in ~20s), so one pushed centre wins. Panels were never folded: no reason to touch them. M4 at 16 HP never healed, no health source. Enemy L3 bot at 33hp was left alone.
+- r2 t10 (play): L2 middle (7,8)-(7,12) is a straight 20m sightline; whole team died there in 3s. No flank or smoke option from the spawn side.
+- r2 t15 (round_end): R2: Won in 44s but team traded 4-for-5 at L2 middle choke. Yalpiz scored 11 pts while zone showed contested/nobody, unclear scoring. Bots pushed same 20m line repeatedly; need a second route into centre.
+- r3 t22 (round_end): R3: Won in 34s. Lane-1 flank took ~20s to reach centre, arrived after the fight. Panels: 0 folds in 3 rounds, raised gates never used. Bot M2 kept at 9hp but kept retreat/return. Flanks are too long to matter.
+- r4 t28 (round_end): R4: Won in 29s. Smoke at L2 mouth (7,8) did not stop enemy sight; bot kept walking into smoke. Centre scoring ~20 pts in 20s once held. Still 0 panel folds in 4 rounds.
+- r5 t34 (round_end): R5: Won in 29s, 0 deaths on our side for the round. L2 middle with a 3-player stack held the mouth; enemy bots repeatedly fed into the same tile (7,8). Predictable: enemy kept re-entering L2 mouth.

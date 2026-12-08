@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karton shahar · 5v5 suv jangi</title>
+<meta name="description" content="Karton shahar — karton va qog‘ozdan qurilgan shaharda 5ga 5 suv jangi. Windows, Linux va macOS uchun bepul yuklab oling va server orqali do‘stlaringiz bilan o‘ynang.">
+<meta property="og:title" content="Karton shahar">
+<meta property="og:description" content="Karton shaharda 5v5 suv jangi. Har o‘yinda shahar qaytadan yig‘iladi.">
+<meta property="og:image" content="img/shots/bots.jpg">
+<meta name="theme-color" content="#7a5a34">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+	<a class="brand" href="#"><img src="img/icon.png" alt="" width="44" height="44"><span>Karton shahar</span></a>
+	<nav>
+		<a href="#haqida">O‘yin haqida</a>
+		<a href="#yuklab-olish">Yuklab olish</a>
+		<a href="play/">Brauzerda o‘ynash</a>
+		<a href="#onlayn">Onlayn</a>
+		<a href="#yangiliklar">Yangiliklar</a>
+		<a href="#boshqaruv">Boshqaruv</a>
+		<a href="#savollar">Savollar</a>
+	</nav>
+</header>
+
+<main>
+
+<section class="hero">
+	<div class="notebook hero-page">
+		<h1>Karton shahar</h1>
+		<p class="lead">Karton va qog‘ozdan qurilgan shaharda <b>5ga 5</b> suv jangi. Har o‘yinda shahar qaytadan yig‘iladi: ko‘chalar, buklama panellar, ko‘priklar va tunnellar har gal boshqacha.</p>
+		<div class="hero-actions">
+			<a class="btn big" id="main-download" href="#yuklab-olish">Yuklab olish</a>
+			<span class="hand-note" id="main-download-note">Windows · Linux · macOS · bepul</span>
+		</div>
+		<div class="hero-actions">
+			<a class="btn big" href="play/">Brauzerda o‘ynash</a>
+			<span class="hand-note">o‘rnatmasdan · kompyuter va telefon</span>
+		</div>
+		<p class="version-line">Joriy versiya: <span class="mono" data-version>0.11</span> · <a href="#yangiliklar">nima yangi?</a></p>
+	</div>
+	<figure class="polaroid tilt-r hero-shot">
+		<span class="tape"></span>
+		<img src="img/shots/bots.jpg" alt="Jamoadoshlar markaz tomon yuguryapti" width="640" height="360">
+		<figcaption>Yalpiz jamoasi markazga yo‘l olmoqda</figcaption>
+	</figure>
+	<aside class="note server-note" id="server-note">
+		<span class="pin"></span>
+		<h3>Server</h3>
+		<p id="server-line">Tekshirilmoqda…</p>
+		<p class="small" id="server-detail"></p>
+	</aside>
+</section>
+
+<section id="haqida" class="section">
+	<h2 class="scrap-title">O‘yin haqida</h2>
+	<div class="features">
+		<article class="torn tilt-l">
+			<h3>Har gal yangi shahar</h3>
+			<p>Xarita 90×126 metrli shahar, u seed’dan yig‘iladi. 2–3 ta yo‘lak tor ko‘cha, darvoza, engashib o‘tiladigan tunnel yoki ko‘prik bilan ulanadi. Generator ikkala jamoaning yo‘li teng ekanini tekshiradi.</p>
+		</article>
+		<article class="torn lined tilt-r">
+			<h3>Suv qurollari</h3>
+			<p>Qurollar suv tomchisi otadi. Tomchi uchadi, pastga egiladi va bosimi yetsa karton panelni, hatto ikki raqibni teshib o‘tadi. Bino devorlari esa hech qachon teshilmaydi.</p>
+		</article>
+		<article class="torn news tilt-l2">
+			<h3>Buklama yo‘llar</h3>
+			<p><b>E</b> bilan karton panelni bukib yo‘l oching yoki tiklab pana qiling. Ko‘prikni tushirib, aylanma hujum qiling. Yo‘lak ustunini egallagan jamoa raqibning panellarini qulflaydi.</p>
+		</article>
+		<article class="torn tilt-r2">
+			<h3>Ikki rejim</h3>
+			<p><b>Markaz</b>: markazni egallab 30 ochko yig‘ing. <b>Suv yadrosi</b>: hujumchilar yadroni saytga o‘rnatadi, himoyachilar uni muhrlaydi. Jetonlar raunddan raundga o‘tadi.</p>
+		</article>
+		<article class="torn lined tilt-l">
+			<h3>Ustaxona</h3>
+			<p>Bazada <b>B</b> bilan do‘konni oching: 5 ta pistolet, SMG va shotgunlar, rifle va sniperlar, granata, smoke, flash, rangli sachratgich, karton jilet va dubulg‘a. Raunddan tirik chiqsangiz, qurolingiz va zirhingiz o‘zingizda qoladi.</p>
+		</article>
+		<article class="torn news tilt-r">
+			<h3>Botlar bo‘sh o‘rinda</h3>
+			<p>Serverda doim 10 o‘rin bor. Odam yetmasa, o‘rinni bot egallaydi: u jamoa bilan reja tuzadi, panellarni bukadi va ustunlarni oladi. Siz kirsangiz, bot o‘rnini bo‘shatadi.</p>
+		</article>
+	</div>
+</section>
+
+<section class="section gallery-section">
+	<h2 class="scrap-title">Rasmlar</h2>
+	<div class="gallery" id="gallery">
+		<figure class="polaroid tilt-l"><a href="img/shots/rifle.jpg"><img loading="lazy" src="img/shots/rifle_s.jpg" alt="Rifle bilan bazada" width="480" height="270"></a><figcaption>Karton karabin</figcaption></figure>
+		<figure class="polaroid tilt-r"><a href="img/shots/gate.jpg"><img loading="lazy" src="img/shots/gate_s.jpg" alt="Buklama panel" width="480" height="270"></a><figcaption>Buklama panelli darvoza</figcaption></figure>
+		<figure class="polaroid tilt-l2"><a href="img/shots/workshop.jpg"><img loading="lazy" src="img/shots/workshop_s.jpg" alt="Ustaxona" width="480" height="270"></a><figcaption>Ustaxona</figcaption></figure>
+		<figure class="polaroid tilt-r2"><a href="img/shots/scope.jpg"><img loading="lazy" src="img/shots/scope_s.jpg" alt="Sniper optikasi" width="480" height="270"></a><figcaption>Optik nishon</figcaption></figure>
+		<figure class="polaroid tilt-r"><a href="img/shots/site.jpg"><img loading="lazy" src="img/shots/site_s.jpg" alt="A sayt" width="480" height="270"></a><figcaption>A sayt</figcaption></figure>
+		<figure class="polaroid tilt-l"><a href="img/shots/menu.jpg"><img loading="lazy" src="img/shots/menu_s.jpg" alt="Bosh menyu" width="480" height="270"></a><figcaption>Bosh menyu daftari</figcaption></figure>
+		<figure class="polaroid tilt-r2"><a href="img/shots/round_end.jpg"><img loading="lazy" src="img/shots/round_end_s.jpg" alt="Raund yakuni" width="480" height="270"></a><figcaption>Raund yakuni</figcaption></figure>
+		<figure class="polaroid tilt-l2"><a href="img/shots/street.jpg"><img loading="lazy" src="img/shots/street_s.jpg" alt="Sniper bilan ko‘chada" width="480" height="270"></a><figcaption>Ko‘cha</figcaption></figure>
+	</div>
+</section>
+
+<section id="yuklab-olish" class="section kraft-board">
+	<h2 class="chalk">Yuklab olish</h2>
+	<p class="chalk-sub">Versiya <span class="mono" data-version>0.11</span> · <span data-date></span>. O‘yin bepul. Hamma versiyalar bitta serverda birga o‘ynaydi.</p>
+	<div class="downloads">
+		<article class="ticket" data-os="windows">
+			<h3>Windows</h3>
+			<p class="req">Windows 10 / 11, 64-bit</p>
+			<a class="btn" data-link href="#">O‘rnatuvchini yuklash</a>
+			<p class="file mono" data-file>—</p>
+			<ol>
+				<li>Faylni ishga tushiring.</li>
+				<li>SmartScreen chiqsa: <b>Batafsil</b> → <b>Baribir ishga tushirish</b>.</li>
+				<li>Ish stolidagi “Karton shahar” yorlig‘ini oching.</li>
+			</ol>
+			<a class="alt mono" data-alt href="#">portativ .zip</a>
+		</article>
+		<article class="ticket" data-os="linux">
+			<h3>Linux</h3>
+			<p class="req">x86_64, OpenGL 3.3</p>
+			<a class="btn" data-link href="#">O‘rnatuvchini yuklash</a>
+			<p class="file mono" data-file>—</p>
+			<ol>
+				<li><code>.deb</code> faylni ikki marta bosing va “O‘rnatish”ni tanlang (Ubuntu, Mint, Debian, Pop!_OS, Zorin).</li>
+				<li>Yoki terminalda: <code>sudo apt install ./KartonShahar-…deb</code></li>
+				<li>Menyudan “Karton shahar”ni oching.</li>
+			</ol>
+			<a class="alt mono" data-alt href="#">boshqa distributivlar: .tar.gz</a>
+			<p class="small">Arxivni oching va <code>./install.sh</code> ni ishga tushiring (Fedora, Arch va boshqalar).</p>
+		</article>
+		<article class="ticket" data-os="macos">
+			<h3>macOS</h3>
+			<p class="req">macOS 11+, Apple Silicon va Intel</p>
+			<a class="btn" data-link href="#">Ilovani yuklash</a>
+			<p class="file mono" data-file>—</p>
+			<ol>
+				<li>.zip ni oching, ilovani <b>Programs</b> ga torting.</li>
+				<li>Birinchi marta: ilova ustida o‘ng tugma → <b>Open</b>. macOS 15 da: <b>System Settings → Privacy &amp; Security → Open Anyway</b>.</li>
+				<li>Ochilmasa, <a href="#savollar">savollar</a>ga qarang.</li>
+			</ol>
+		</article>
+	</div>
+	<p class="chalk-sub small">Har fayl uchun SHA-256 nazorat yig‘indisi: <a class="chalk-link" href="version.json">version.json</a></p>
+</section>
+
+<section id="onlayn" class="section">
+	<h2 class="scrap-title">Onlayn qanday o‘ynaladi</h2>
+	<div class="steps">
+		<div class="note yellow tilt-l"><span class="num">1</span><p>O‘yinni o‘rnating va oching.</p></div>
+		<div class="note mint tilt-r"><span class="num">2</span><p><b>F1</b> → <b>Onlayn</b> sahifasida ismingizni yozing.</p></div>
+		<div class="note coral tilt-l2"><span class="num">3</span><p>Bosh menyuda <b>Onlayn o‘ynash</b>ni tanlang.</p></div>
+		<div class="note blue tilt-r2"><span class="num">4</span><p>Server sizni odamlar kam jamoaga qo‘shadi va bot o‘rnini beradi.</p></div>
+	</div>
+	<div class="sheet online-rules">
+		<h3>Serverdagi qoidalar</h3>
+		<ul>
+			<li>Bitta o‘yinda 10 o‘rin: 5 ga 5. Bo‘sh o‘rinlarda botlar o‘ynaydi.</li>
+			<li>Raund davomida kirsangiz, botning tanasini, qurolini va jetonlarini olasiz.</li>
+			<li>Raundlar o‘zi davom etadi: raund oxirida 7 soniya, seriya oxirida 12 soniya tanaffus, keyin yangi xarita.</li>
+			<li><b>Esc</b> menyuni ochadi, o‘yin to‘xtamaydi. <b>Serverdan chiqish</b> sizni bosh menyuga qaytaradi.</li>
+			<li>Server Singapurda joylashgan. Windows, Linux, macOS va <a href="play/">brauzer</a> o‘yinchilari bir-biri bilan o‘ynaydi.</li>
+			<li>Ekranning o‘ng yuqori burchagida ping (serverga borib-kelish vaqti, ms) ko‘rinadi: yashil — yaxshi, sariq — o‘rtacha, qizil — sekin.</li>
+			<li>Telefonda: chap tomonda barmoq bilan yurasiz, o‘ng tomonda surib qaraysiz; o‘q tugmasini bosib turib ham nishonni bura olasiz. Telefonni yotqizing.</li>
+		</ul>
+	</div>
+</section>
+
+<section id="yangiliklar" class="section">
+	<h2 class="scrap-title">Yangiliklar</h2>
+	<div class="notebook changelog" id="changelog">
+		<h3>Versiya <span data-version>0.11</span> <span class="date" data-date></span></h3>
+		<ul data-changes>
+			<li>Onlayn o‘yin: Windows, Linux va macOS o‘yinchilari bitta serverda.</li>
+			<li>Server bo‘sh o‘rinlarni botlar bilan to‘ldiradi, o‘yinchi kirsa bot o‘rnini beradi.</li>
+			<li>Sozlamalarda yangi “Onlayn” sahifasi: ism va server manzili.</li>
+			<li>O‘yin yangi versiya chiqqanini menyuda aytadi.</li>
+		</ul>
+		<h3>Versiya 0.10</h3>
+		<ul>
+			<li>To‘liq qog‘oz interfeys: qo‘lda yozilgan yozuvlar, ruchka bilan chizilgan qurol ikonkalari.</li>
+			<li>CS uslubidagi ustaxona va ikonkali o‘lim xabarlari.</li>
+			<li>Markaz bahsli bo‘ldi: raqib yiqilsa ham markaz ochkolari hal qiladi.</li>
+		</ul>
+		<h3>Versiya 0.9</h3>
+		<ul>
+			<li>Hajmli smoke, yangi tovushlar, harakatda otish aniqligi.</li>
+			<li>Qurol tashlash va olish, yo‘lak ustunlari.</li>
+		</ul>
+	</div>
+</section>
+
+<section id="boshqaruv" class="section">
+	<h2 class="scrap-title">Boshqaruv</h2>
+	<div class="sheet controls">
+		<table>
+			<tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Yurish</td><td><kbd>Shift</kbd></td><td>Yugurish</td></tr>
+			<tr><td><kbd>Probel</kbd></td><td>Sakrash</td><td><kbd>Ctrl</kbd> / <kbd>C</kbd></td><td>Engashish</td></tr>
+			<tr><td><kbd>Chap tugma</kbd></td><td>Otish / uloqtirish</td><td><kbd>O‘ng tugma</kbd></td><td>Nishonga olish</td></tr>
+			<tr><td><kbd>R</kbd></td><td>Qayta o‘qlash</td><td><kbd>E</kbd></td><td>Panel, ko‘prik, qurol olish, yadro</td></tr>
+			<tr><td><kbd>B</kbd></td><td>Ustaxona (bazada)</td><td><kbd>G</kbd></td><td>Qurolni tashlash</td></tr>
+			<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Qurol, pistolet, pichoq, jihoz</td><td><kbd>Q</kbd></td><td>Qurol almashtirish</td></tr>
+			<tr><td><kbd>J</kbd></td><td>Ustaxonada jilet</td><td><kbd>H</kbd></td><td>Ustaxonada dubulg‘a</td></tr>
+			<tr><td><kbd>Tab</kbd></td><td>Hisob jadvali</td><td><kbd>M</kbd></td><td>Taktik xarita</td></tr>
+			<tr><td><kbd>F1</kbd></td><td>Sozlamalar</td><td><kbd>F3</kbd></td><td>Yengil / to‘liq grafika</td></tr>
+		</table>
+		<p class="small">Hamma tugmalarni Sozlamalar → Boshqaruv sahifasida o‘zgartirish mumkin.</p>
+	</div>
+</section>
+
+<section id="savollar" class="section">
+	<h2 class="scrap-title">Savollar</h2>
+	<div class="faq">
+		<details class="label-card"><summary>Kompyuterim tortadimi?</summary>
+			<p>O‘yin OpenGL 3.3 bilan ishlaydi va 2–3 GB xotirali noutbuklarni ham hisobga olib qurilgan. Standart “Yengil” grafika profili soyalarni o‘chiradi va 3D tasvirni kichikroq aniqlikda chizadi. <b>F3</b> bilan to‘liq profilga o‘tasiz.</p></details>
+		<details class="label-card"><summary>Windows “noma’lum nashriyotchi” deydi</summary>
+			<p>O‘rnatuvchi hali raqamli imzolanmagan. <b>Batafsil</b> (More info) → <b>Baribir ishga tushirish</b> (Run anyway) ni bosing. Faylning SHA-256 yig‘indisini <a href="version.json">version.json</a> bilan solishtirishingiz mumkin.</p></details>
+		<details class="label-card"><summary>macOS “ilova shikastlangan” yoki “ochib bo‘lmaydi” deydi</summary>
+			<p>Ilova Apple’da notarizatsiyadan o‘tmagan. Ilova ustida o‘ng tugma → <b>Open</b> ni bosing. macOS 15 (Sequoia) da bir marta ochib ko‘ring, keyin <b>System Settings → Privacy &amp; Security</b> pastidagi <b>Open Anyway</b> tugmasini bosing. Bu ham yordam bermasa, Terminal’da shu buyruqni bajaring:</p>
+			<pre>xattr -dr com.apple.quarantine "/Applications/Karton Shahar.app"</pre></details>
+		<details class="label-card"><summary>Linux’da ishga tushmayapti</summary>
+			<p><code>.deb</code> ikki marta bosilganda ochilmasa, ustiga o‘ng tugma bilan bosib “Dasturiy ta’minotni o‘rnatish bilan ochish” (Software Install / App Center) ni tanlang yoki terminalda <code>sudo apt install ./KartonShahar-…deb</code> ni yozing. Arxiv versiyasida faylga ruxsat bering: <code>chmod +x KartonShahar.x86_64</code>. Video drayver OpenGL 3.3 ni qo‘llashi kerak (<code>glxinfo | grep "OpenGL version"</code>).</p></details>
+		<details class="label-card"><summary>Yangilanishni qanday olaman?</summary>
+			<p>Yangi versiya chiqsa, bosh menyuda “Yangi versiya · yuklab olish” qatori paydo bo‘ladi. U sizni shu saytdagi faylga olib boradi. Eski versiya serverga ulana olmasa, yangisini o‘rnating. Sozlamalaringiz saqlanib qoladi.</p></details>
+		<details class="label-card"><summary>O‘zim server ochsam bo‘ladimi?</summary>
+			<p>Ha. Linux versiyasini <code>./KartonShahar.x86_64 --headless -- --server --port=7777 --bind=0.0.0.0</code> bilan ishga tushiring. Do‘stlaringiz Sozlamalar → Onlayn sahifasida <code>ws://sizning-ip:7777</code> manzilini yozadi.</p></details>
+	</div>
+</section>
+
+</main>
+
+<footer class="footer">
+	<p>Karton shahar · <span data-version>0.11</span> · Godot Engine bilan yasalgan · Shrift: Patrick Hand (SIL OFL)</p>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+<script src="app.js"></script>
+</body>
+</html>

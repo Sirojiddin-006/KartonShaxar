@@ -1,0 +1,178 @@
+{
+  "commands": {
+    "M1": 37,
+    "M3": 37,
+    "Y1": 37,
+    "Y3": 37
+  },
+  "rejected": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  },
+  "rounds": [
+    {
+      "alive": [
+        4,
+        0
+      ],
+      "attackers": 0,
+      "core": "CARRIED",
+      "duration": 17.6,
+      "folds": 0,
+      "kills": [
+        1,
+        5
+      ],
+      "result": "Yalpiz g‘olib",
+      "round": 1,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Chuqur himoya"
+      ],
+      "text": "Yalpiz g‘olib in 18 s (Yalpiz lost 1, Marjon lost 5; AI strategies Soxta hujum / Chuqur himoya)",
+      "winner": 0
+    },
+    {
+      "alive": [
+        3,
+        0
+      ],
+      "attackers": 0,
+      "core": "PLANTED",
+      "duration": 41.5,
+      "folds": 0,
+      "kills": [
+        2,
+        5
+      ],
+      "result": "Yalpiz g‘olib",
+      "round": 2,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Zichlash"
+      ],
+      "text": "Yalpiz g‘olib in 42 s (Yalpiz lost 2, Marjon lost 5; AI strategies Soxta hujum / Zichlash)",
+      "winner": 0
+    },
+    {
+      "alive": [
+        0,
+        2
+      ],
+      "attackers": 0,
+      "core": "DROPPED",
+      "duration": 25.5,
+      "folds": 0,
+      "kills": [
+        5,
+        3
+      ],
+      "result": "Marjon g‘olib",
+      "round": 3,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Soxta hujum",
+        "Chuqur himoya"
+      ],
+      "text": "Marjon g‘olib in 26 s (Yalpiz lost 5, Marjon lost 3; AI strategies Soxta hujum / Chuqur himoya)",
+      "winner": 1
+    },
+    {
+      "alive": [
+        1,
+        0
+      ],
+      "attackers": 1,
+      "core": "SEALED",
+      "duration": 58.1,
+      "folds": 0,
+      "kills": [
+        4,
+        5
+      ],
+      "result": "Yadro muhrlandi",
+      "round": 4,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Zichlash",
+        "Soxta hujum"
+      ],
+      "text": "Yadro muhrlandi in 58 s (Yalpiz lost 4, Marjon lost 5; AI strategies Zichlash / Soxta hujum)",
+      "winner": 0
+    },
+    {
+      "alive": [
+        2,
+        0
+      ],
+      "attackers": 1,
+      "core": "SEALED",
+      "duration": 44.7,
+      "folds": 0,
+      "kills": [
+        3,
+        5
+      ],
+      "result": "Yadro muhrlandi",
+      "round": 5,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Zichlash",
+        "Bo‘linib kirish"
+      ],
+      "text": "Yadro muhrlandi in 45 s (Yalpiz lost 3, Marjon lost 5; AI strategies Zichlash / Bo‘linib kirish)",
+      "winner": 0
+    },
+    {
+      "alive": [
+        4,
+        0
+      ],
+      "attackers": 1,
+      "core": "DROPPED",
+      "duration": 25.6,
+      "folds": 0,
+      "kills": [
+        1,
+        5
+      ],
+      "result": "Yalpiz g‘olib",
+      "round": 6,
+      "scores": [
+        0.0,
+        0.0
+      ],
+      "strategies": [
+        "Zichlash",
+        "Soxta hujum"
+      ],
+      "text": "Yalpiz g‘olib in 26 s (Yalpiz lost 1, Marjon lost 5; AI strategies Zichlash / Soxta hujum)",
+      "winner": 0
+    }
+  ],
+  "timeouts": {
+    "M1": 0,
+    "M3": 0,
+    "Y1": 0,
+    "Y3": 0
+  }
+}

@@ -1,0 +1,18 @@
+[t1 M1] M1: taking B with the rifle, will fold bridges when the route matters
+[t1 M3] M3: going center with the pack. M1, take lane L1 post0 with me?
+[t2 M1] M1: yes, going to post0 with you
+[t2 M3] M3: taking post0 (L1) for the bridge0 key.
+[t4 M3] M3 at 3hp, pulling back. Yalpiz took post0 L1.
+[t5 M3] Core planted on B! M2 M4 seal it, I go to B at low hp.
+[t9 M1] M1: I take post0 with M3 this round, then fold bridge0 if we hold it
+[t9 M3] M3: round 2. I keep the rifle, go center, M1 post0 L1 side.
+[t19 M1] M1: attacking, I escort M2 with the core to site A
+[t19 M3] M3: round 3 we attack. M2 carries to site A, I support with smoke near A.
+[t23 M1] M1: we own post L1, I drop bridge0 for the core route to A
+[t23 M3] M3: we own post0 L1 now, opening bridge0 for our route to center.
+[t24 M1] M1: going to pick up the dropped core, then site A
+[t24 M3] M3: core dropped at L1 enemy (3,7), I am taking it, M1 cover me.
+[t25 M1] M1: team is down except me, going for the core at L1 enemy
+[t27 M1] M1: last round. M2 carries, I cover the L1 route to A, M3 smoke A
+[t27 M3] M3: last round. Carry to A with M2, I take the lane route and smoke A.
+[t34 M1] M1: 1 enemy left, picking up the core at L1 enemy, then A

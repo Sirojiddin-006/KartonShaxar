@@ -1,0 +1,17 @@
+[t1 M1] M1 ready. Taking center with M3, then post0.
+[t1 M3] M3: taking center with M1, M0 and M2 cover the lanes
+[t2 M1] M1 going post1 (L3 middle) to take it, then center.
+[t4 M1] M1: M2 and M3 down to Y2 at middle. I hold bridge area with M0 M4, do not push middle alone.
+[t5 M1] M1 contesting center now, M0 M4 cover.
+[t12 M1] M1 R2: I take post0 (L1 middle) with M0, M3 hits center. Do not split on middle.
+[t12 M3] M3: round 2 I take post1 (L3 middle) with M1 first, then regroup at center. No solo pushes.
+[t13 M1] M1 going post1 now (M3 also planned post1; M3 take center instead, I hold post1).
+[t13 M3] M3: agreed with M1 plan. M1+M0 post0, I hit center with M2 and M4 cover. Not splitting.
+[t15 M1] Two kills at middle. M1 joining center to hold zone.
+[t15 M3] M3: killed Y1 and Y2 at middle. Holding center, M0 keep cover.
+[t18 M1] M1 R3: going center early with M3. M0 M2 take post0 to lock side panels.
+[t18 M3] M3 R3: I push center with M2, M4 covers bridge. M1+M0 take post0 first, I will wait for them at center.
+[t20 M1] M1 killed Y1 at middle. Pushing center with M3 M2.
+[t21 M1] M1 HP 16, falling back to hold center. One enemy left.
+[t25 M1] M1 R4 (last): center with M3, M0 covers middle. Match point, do not split.
+[t25 M3] M3 R4: match point for us at 2-1 rounds left... same plan: center with M2, M1 holds post1 side. Let us finish it.

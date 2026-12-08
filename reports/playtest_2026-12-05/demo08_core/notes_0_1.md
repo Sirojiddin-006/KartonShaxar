@@ -1,0 +1,8 @@
+- r1 t4 (play): Died at middle (6,9) at 18s to M2 while walking into the bridge area with no team trade; a bot-dropped R-24 sat in the open.
+- r1 t8 (round_end): R1 lost 0-1. Died at 18s walking through middle with no spotting; bot-dropped weapons pile up at site B and middle, pickups unclear. Core sealed at 49s, only 1 enemy killed by team. Panels folded 0 times.
+- r2 t13 (play): Y1 died at 25s walking to middle with no cover; fold order said walking to bridge0 but state still shows UP after my death. Dropped weapons clutter middle.
+- r2 t18 (round_end): R2 lost 0-2. Fold order for bridge0 never completed: state still UP after I died walking to it; no feedback on fold progress. Core sealed 69s, 1 enemy left at plant. Team trades badly at site B, bots die one by one to M0/M2.
+- r3 t22 (play): Died at 20s holding site B alone, 1-on-1 with M0 who had cover; holding a site spot with no smoke support. Bots drop rifles on the ground after each death.
+- r3 t26 (round_end): R3 won 1-2 on defense: round ended 48s as all enemies died; core dropped at 24s after my death. Only 1 post taken per round, panels folded 0 times all match.
+- r4 t30 (play): Died at 20s on post1 with no smoke thrown; Y3 was the only one left to contest. Post timer 3s with enemies visible is not contested by the ring rules I could see.
+- r4 t41 (round_end): R4 won 2-2 by timeout at 105s as defenders; core was dropped at 34s and never re-picked, so attackers lost the core with 1 enemy alive. Only 1 post taken all match; panels 0 folds; no fold ever used by me or bots.
