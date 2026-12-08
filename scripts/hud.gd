@@ -84,7 +84,14 @@ func _ready() -> void:
 		stat_peaks = stat_peaks.max(Vector3(item["damage"] * item.get("drops", 1), 1.0 / item["interval"], item["capacity"]))
 
 
+## Recent frame deltas for the FPS strip's frame times.
+var frame_times := PackedFloat32Array()
+
+
 func _process(delta: float) -> void:
+	frame_times.append(delta)
+	if frame_times.size() > 120:
+		frame_times.remove_at(0)
 	if preview != null:
 		if game.workshop_open and not game.settings_open:
 			preview.show_item(game, workshop_focus(), delta)
@@ -126,10 +133,18 @@ func draw_ping(right: float) -> float:
 	return rect.position.x - 10.0
 
 
-## Frames per second (Grafika → "FPS ko‘rsatish"; on by default on phones).
+## Frames per second (Grafika → "FPS ko‘rsatish", F6; on by default on phones). Mode 2 adds the
+## mean frame time and the slowest frame of the last ~2 seconds (the stutter a mean hides).
 func draw_fps(right: float) -> void:
 	var fps := roundi(Engine.get_frames_per_second())
 	var label := "%d FPS" % fps
+	if int(game.preferences.video["show_fps"]) == 2 and not frame_times.is_empty():
+		var total := 0.0
+		var worst := 0.0
+		for time in frame_times:
+			total += time
+			worst = maxf(worst, time)
+		label += " · %.1f ms · eng sekin %.0f ms" % [total * 1000.0 / frame_times.size(), worst * 1000.0]
 	var width := mono_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
 	var rect := Rect2(Vector2(right - width, 10), Vector2(width, 20))
 	Paper.panel(self, rect, Paper.Style.STRIP, Color("#fbf6ea"))
@@ -586,18 +601,28 @@ func draw_menu(screen: Vector2) -> void:
 		text(label, baseline, 24, RED if armed else TEAL if row == 0 else INK)
 		if row == 0:
 			right_text(key("match_start"), Vector2(origin.x + MENU_WIDTH - 22, baseline.y - 2), 11, INK_FAINT)
-	# Ten rows (the update row, or the touch layout row) reach the map line: it gives way.
+	var footer := ["%s · urug‘ %05d" % [short_title(game.arena.layout), game.match_seed],
+		"%s/%s tanlash · %s tasdiqlash · F1 sozlamalar" % [key("move_up"), key("move_down"), key("match_start")]]
+	var footer_color := INK_SOFT
+	if game.lan != null and game.lan.hosting():
+		# Hosting a Wi-Fi server: how the others get in, on every menu page.
+		footer = game.lan.address_lines()
+		footer_color = TEAL
+		if footer.size() < 2:
+			footer.push_front("Wi-Fi server ochiq")
+	# Ten rows (the update row, or the touch layout row) reach the first footer line: it gives way.
 	if items.size() <= 9:
-		text("%s · urug‘ %05d" % [short_title(game.arena.layout), game.match_seed], Vector2(left, rule + MENU_ROW * 12 - 4), 11,
-			INK_SOFT, true)
-	text("%s/%s tanlash · %s tasdiqlash · F1 sozlamalar" % [key("move_up"), key("move_down"), key("match_start")],
-		Vector2(left, rule + MENU_ROW * 13 - 4), 11, INK_SOFT, true)
+		text(fit_text(footer[0], mono_font, 11, MENU_WIDTH - MENU_MARGIN - 16), Vector2(left, rule + MENU_ROW * 12 - 4), 11, footer_color, true)
+	text(fit_text(footer[1], mono_font, 11, MENU_WIDTH - MENU_MARGIN - 16), Vector2(left, rule + MENU_ROW * 13 - 4), 11, footer_color, true)
 	var side := Rect2(Vector2(origin.x + MENU_WIDTH + 24, origin.y), Vector2(screen.x - origin.x * 2 - MENU_WIDTH - 24, MENU_HEIGHT))
 	if side.size.x < 360:
 		return
 	match page:
 		game.MenuScreen.MAIN:
-			draw_controls_card(side)
+			if game.menu_page == "online":
+				draw_lan_card(side)
+			else:
+				draw_controls_card(side)
 		game.MenuScreen.PAUSE:
 			HudPanels.draw_scoreboard(self, Rect2(side.position, Vector2(side.size.x, HudPanels.scoreboard_height())))
 		_:
@@ -608,6 +633,46 @@ func draw_menu(screen: Vector2) -> void:
 
 
 ## Title screen side card: controls and the current mode's goal, on kraft board with key labels.
+## The online page's board: how Wi-Fi play works, and this computer's addresses.
+func draw_lan_card(rect: Rect2) -> void:
+	Paper.panel(self, rect, Paper.Style.KRAFT)
+	text("Wi-Fi’da o‘ynash", rect.position + Vector2(26, 48), 34, CHALK)
+	var note := Rect2(Vector2(-(rect.size.x - 60) * 0.5, -34), Vector2(rect.size.x - 60, 68))
+	var note_center := rect.position + Vector2(rect.size.x * 0.5, 104)
+	Paper.begin_tilt(self, note_center, -0.012)
+	Paper.panel(self, note, Paper.Style.NOTE, Paper.NOTE_YELLOW)
+	draw_multiline_string(display_font, note.position + Vector2(16, 26),
+		"Bir Wi-Fi’dagi do‘stlar bilan internetsiz va juda past kechikish bilan o‘ynang. Bo‘sh o‘rinlarni botlar to‘ldiradi.",
+		HORIZONTAL_ALIGNMENT_LEFT, note.size.x - 40, 18, 2, INK)
+	Paper.end_tilt(self)
+	Paper.tape(self, note_center + Vector2(0, -36), 70, 0.02)
+	var steps := [
+		"1. «Wi-Fi server ochish»: shu kompyuter server bo‘ladi (rejim va botlar bosh menyudagidek).",
+		"2. Boshqa kompyuterlar shu sahifada «Wi-Fi · …» qatorini tanlaydi.",
+		"3. Telefon va planshetlar brauzerda pastdagi http:// manzilni ochadi.",
+		"Windows ruxsat so‘rasa, «Ruxsat berish»ni bosing (xususiy tarmoq).",
+	]
+	if OS.has_feature("web"):
+		steps = ["Brauzerda server ochib bo‘lmaydi: Wi-Fi serverni kompyuterdagi o‘yin ochadi.",
+			"Server ochgan kompyuter ko‘rsatgan http:// manzilni shu brauzerda oching."]
+	var y := rect.position.y + 172
+	for line in steps:
+		draw_multiline_string(display_font, Vector2(rect.position.x + 28, y), line, HORIZONTAL_ALIGNMENT_LEFT,
+			rect.size.x - 56, 19, 2, CHALK)
+		y += 50
+	if game.lan == null or OS.has_feature("web"):
+		return
+	var lines: Array = game.lan.address_lines() if game.lan.hosting() else []
+	if not game.lan.message.is_empty():
+		lines.push_front(game.lan.message)
+	for line in lines:
+		var size := Vector2(rect.size.x - 56, 26)
+		Paper.panel(self, Rect2(Vector2(rect.position.x + 22, y - 19), size), Paper.Style.LABEL)
+		text(fit_text(line, mono_font, 12, size.x - 20), Vector2(rect.position.x + 32, y), 12,
+			RED if game.lan.message_error and line == game.lan.message else INK, true)
+		y += 32
+
+
 func draw_controls_card(rect: Rect2) -> void:
 	Paper.panel(self, rect, Paper.Style.KRAFT)
 	text("Boshqaruv", rect.position + Vector2(26, 48), 34, CHALK)

@@ -21,6 +21,7 @@ const Net := preload("res://scripts/net.gd")
 const Updater := preload("res://scripts/updater.gd")
 const TouchControls := preload("res://scripts/touch_controls.gd")
 const Account := preload("res://scripts/account.gd")
+const Lan := preload("res://scripts/lan.gd")
 const PICKUP_RANGE := 2.0
 const PICKUP_CLUSTER := 4
 const PICKUP_CLUSTER_RADIUS := 3.5
@@ -30,7 +31,7 @@ const SERIES_TARGET := 5
 const MAP_SEEDS := [27018, 27019, 27020]
 ## Seconds a team must stand alone at a lane post to take it.
 const POST_TIME := 3.0
-const VERSION := "0.16"
+const VERSION := "0.17"
 const TEAM_NAMES := ["Yalpiz", "Marjon"]
 const KILL_FEED_TIME := 5.0
 const KILL_FEED_SIZE := 5
@@ -159,6 +160,10 @@ var net: Net
 var updater: Updater
 ## Login, password and the 30-day session (scripts/account.gd); null on a dedicated server.
 var account: Account
+## Local network play: hosting, finding servers on the Wi-Fi, the browser build for phones.
+var lan: Lan
+## Sub-page of the main menu: "" or "online" (official server, LAN servers, hosting).
+var menu_page := ""
 ## Online client: the escape menu is open over a running round (the round goes on underneath).
 var menu_open := false
 ## Team of the local player (teammate markers); 0 offline.
@@ -230,15 +235,44 @@ func _ready() -> void:
 		Engine.max_fps = 60
 	build_match(match_seed)
 	if serving:
+		if args.has("lan"):
+			net.snapshot_rate = Net.LAN_SNAPSHOT_RATE
+			net.client_send_rate = Net.LAN_SEND_RATE
 		if net.start_server(int(args.get("port", Net.DEFAULT_PORT)), str(args.get("bind", "127.0.0.1")),
 				str(args.get("status", ""))) != OK:
 			get_tree().quit(1)
+			return
+	lan = Lan.new()
+	lan.name = "Lan"
+	lan.game = self
+	add_child(lan)
+	if serving:
+		if args.has("lan"):
+			lan.start_server_side(args)
 	else:
 		# `-- --update-site=http://...`: another version.json source (testing a release).
 		updater.check(str(args.get("update-site", net.site_url)))
 		if args.has("join"):
 			# `-- --join=wss://domen/ws`: straight into a server (testing, shortcuts).
 			net.join(str(args["join"]), preferences.online["name"])
+		elif not web_lan_server().is_empty():
+			# The page came from a LAN server (http://<host>:7780/play/?lan=7777): play there, once
+			# the first (slow, shader compiling) frames are over.
+			net.set_status("Wi-Fi serverga ulanmoqda…", false)
+			get_tree().create_timer(1.0).timeout.connect(func():
+				if not online():
+					net.join(web_lan_server(), preferences.online["name"]))
+
+
+## Browser build served by a LAN server: its game address (ws://<page host>:<?lan=port>), else "".
+func web_lan_server() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var address = JavaScriptBridge.eval("""(function () {
+		var port = new URLSearchParams(location.search).get('lan');
+		return port && /^[0-9]+$/.test(port) ? 'ws://' + location.hostname + ':' + port : '';
+	})()""")
+	return str(address) if address != null else ""
 
 
 ## `-- --server --port=7777` style arguments after the engine's own.
@@ -466,6 +500,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		notify("Grafika · " + video_label(), 1.4)
 		save_preferences()
 		return
+	if event.is_action_pressed("fps_counter"):
+		cycle_fps_counter()
+		return
 	if event.is_action_pressed("tactical_map"):
 		show_tactical_map = not show_tactical_map
 		return
@@ -548,6 +585,9 @@ func handle_online_input(event: InputEvent) -> void:
 		apply_video_profile()
 		notify("Grafika · " + video_label(), 1.4)
 		save_preferences()
+		return
+	if event.is_action_pressed("fps_counter"):
+		cycle_fps_counter()
 		return
 	if event.is_action_pressed("workshop"):
 		if can_open_workshop():
@@ -1161,6 +1201,8 @@ func screen_menu_items() -> Array:
 
 
 func main_menu_items() -> Array:
+	if menu_page == "online":
+		return online_menu_items()
 	var items := [["play", "O‘ynash"], ["online", "Onlayn o‘ynash" if net.status.is_empty() or net.status_error else "Ulanishni bekor qilish"],
 		["account", "Hisob · " + account.account_name if account.logged_in() else "Hisobga kirish"]]
 	if updater.available():
@@ -1168,6 +1210,35 @@ func main_menu_items() -> Array:
 	return items + [["mode", "Rejim · " + MODE_NAMES[mode]], ["maps", "Xarita tanlash"],
 		["bots", "Botlar · " + BotBrain.NAMES[bot_level]], ["video", "Grafika · " + video_label()],
 		["settings", "Sozlamalar"]] + touch_item() + quit_item("Chiqish")
+
+
+## "Onlayn o‘ynash" page: the official server, servers on this Wi-Fi, hosting one.
+func online_menu_items() -> Array:
+	var items: Array = []
+	if net.role == Net.Role.CLIENT:
+		items.append(["online", "Ulanishni bekor qilish"])
+	var lan_page := web_lan_server()
+	if not lan_page.is_empty():
+		items.append(["join:" + lan_page, "Wi-Fi server · " + lan_page.get_slice("://", 1)])
+	var custom: String = preferences.online["server"]
+	if not custom.is_empty():
+		items.append(["join:" + custom, "Server · " + custom.get_slice("://", custom.get_slice_count("://") - 1)])
+	items.append(["join:" + net.default_server, "Rasmiy server · internet"])
+	if not OS.has_feature("web"):
+		if lan.hosting():
+			items.append(["lan_join", "O‘z Wi-Fi serverimga kirish"])
+			items.append(["lan_stop", "Wi-Fi serverni yopish"])
+		else:
+			items.append(["lan_host", "Wi-Fi server ochish (shu kompyuter)"])
+		for server in lan.servers().slice(0, 4):
+			if server["ip"] in Lan.local_addresses() and lan.hosting():
+				continue
+			var label := "Wi-Fi · %s · %d/%d" % [server["name"], server["players"], server["slots"]]
+			if server["protocol"] != Net.PROTOCOL:
+				label += " · boshqa versiya"
+			items.append(["join:" + server["address"], label])
+	items.append(["back", "Orqaga"])
+	return items
 
 
 ## Touch screens: the row that opens the button layout editor.
@@ -1197,9 +1268,17 @@ func activate_menu(id: String) -> void:
 			if net.role == Net.Role.CLIENT:
 				net.leave(false)
 			else:
-				var name: String = preferences.online["name"]
-				var address: String = preferences.online["server"]
-				net.join(address if not address.is_empty() else net.default_server, name)
+				menu_page = "online"
+				menu_cursor = 0
+		"back":
+			menu_page = ""
+			menu_cursor = 0
+		"lan_host":
+			lan.host()
+		"lan_join":
+			lan.join_own()
+		"lan_stop":
+			lan.stop_host()
 		"update":
 			updater.activate()
 		"touch_edit":
@@ -1231,6 +1310,22 @@ func activate_menu(id: String) -> void:
 			call_deferred("return_to_main")
 		"quit":
 			get_tree().quit()
+		_:
+			if id.begins_with("join:"):
+				net.join(id.trim_prefix("join:"), preferences.online["name"])
+
+
+## F6: FPS counter off → FPS → FPS with frame times (Grafika → "FPS ko‘rsatish").
+func cycle_fps_counter() -> void:
+	var options: Dictionary = Preferences.CHOICES["show_fps"][1]
+	video_choice_step("show_fps", options)
+	notify("FPS ko‘rsatkichi · " + options[preferences.video["show_fps"]], 1.4)
+	save_preferences()
+
+
+func video_choice_step(key: String, options: Dictionary) -> void:
+	var keys := options.keys()
+	preferences.video[key] = keys[(keys.find(preferences.video[key]) + 1) % keys.size()]
 
 
 ## Back to the title screen on a fresh copy of the current map.
@@ -1244,6 +1339,9 @@ func return_to_main() -> void:
 
 func handle_menu_input(event: InputEvent) -> bool:
 	var items := menu_items()
+	if menu_page != "" and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		activate_menu("back")
+		return true
 	if event.is_action_pressed("move_down") or (event is InputEventKey and event.pressed and event.keycode == KEY_DOWN):
 		menu_cursor = (menu_cursor + 1) % items.size()
 		confirm_pending = ""

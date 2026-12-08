@@ -406,3 +406,25 @@ https://game.ziro.uz/uml da professional uslubdagi arxitektura sahifasi (`site/u
 - Bosh menyu 10 qatorgacha sig‘adi: qatorlar ko‘paysa, xarita nomi yozilgan qator joy beradi.
 
 **Cheklovlar.** Giroskop yo‘nalishi W3C qoidasi bo‘yicha hisoblangan va Chromium’da sun’iy hodisalar bilan sinalgan. Haqiqiy telefonda teskari burilsa, aytilsin. Parolni tiklash (email) yo‘q: unutilgan parolni server administratori `adduser` bilan almashtiradi.
+
+## Demo 0.17 FPS ko‘rsatkichi va Wi-Fi (lokal tarmoq) o‘yini (foydalanuvchi talabi, 2026-12-08)
+
+**Talab.** O‘yin paytida FPS ni ko‘rib turish uchun sozlama. O‘yinni lokal tarmoqda server ko‘tarib, kam kechikish bilan o‘ynash. Iloji bo‘lsa, brauzer (web) orqali kirgan odam ham shu Wi-Fi’dagi o‘yinga juda past lag bilan kirsin.
+
+**Bajarildi.**
+- **FPS.** F6 tugmasi ko‘rsatkichni almashtiradi: O‘chiq → FPS → "FPS va kadr vaqti". Uchinchi holatda oxirgi ~2 soniyaning o‘rtacha kadr vaqti va eng sekin kadri ko‘rsatiladi: o‘rtacha FPS yashiradigan qotishlar shunda ko‘rinadi. Xuddi shu sozlama Grafika → "FPS ko‘rsatish (F6)" da ham bor. FPS chegarasi avvalgidek Grafika → "FPS chegarasi" da.
+- **Wi-Fi server** (`scripts/lan.gd`, `game.lan`). "Onlayn o‘ynash" endi sahifa ochadi. Unda: Rasmiy server (internet), "Wi-Fi server ochish (shu kompyuter)", shu tarmoqda topilgan serverlar ("Wi-Fi · Ism · 2/10"), Orqaga.
+  - Server ochish o‘yinning ikkinchi, oynasiz nusxasini `--server --lan` bilan ishga tushiradi va o‘zi 127.0.0.1 ga ulanadi. Rejim va bot darajasi bosh menyudagidek olinadi, bo‘sh o‘rinlarni botlar to‘ldiradi.
+  - O‘yin har 2 soniyada "yurak urishi" faylini yangilaydi. Server u 12 soniya eskirsa o‘zi to‘xtaydi (o‘yin yopilsa yoki qulasa ham). "Wi-Fi serverni yopish" serverni darhol to‘xtatadi. Server ochiq paytda menyu pastida manzillar ko‘rinadi.
+- **Topish.** LAN server har soniyada UDP 7779 portiga e’lon yuboradi (255.255.255.255 va har bir tarmoqning .255 manziliga). Kompyuterdagi o‘yinlar uni eshitib ro‘yxatga qo‘shadi. IP qo‘lda ham yozilishi mumkin (Sozlamalar → Onlayn → Server manzili: `192.168.1.5`). Port yozilmasa 7777 qo‘shiladi.
+- **Past kechikish.** LAN server soniyasiga 60 ta snapshot yuboradi, internet serveri 20 ta. Klient o‘z holatini ham 60 marta yuboradi. Boshqa o‘yinchilar 170 ms o‘rniga ~60 ms orqada chiziladi (`interp_delay = 3.5 / rate`, s_match "rate"/"send" kalitlari orqali, protokol o‘zgarmadi). Barcha WebSocket ulanishlarida Nagle o‘chirilgan (`set_no_delay`).
+- **Telefon / brauzer Wi-Fi’da** (`scripts/lan_web.gd`). HTTPS saytdagi sahifa LAN dagi `ws://` manzilga ulana olmaydi (mixed content). Shuning uchun LAN server brauzer versiyasini o‘zi `http://<kompyuter IP>:7780` da beradi. Sahifa `/play/?lan=7777` bilan ochiladi va o‘yin darhol shu serverga ulanadi.
+  - Fayllar (~15 MB) server ochilganda saytning `/play/v/<versiya>/` papkasidan bir marta yuklab olinadi (`user://web/<versiya>/`). Keyin internet kerak emas. `release.sh --deploy` har versiyaning nusxasini `/play/v/` ga qo‘yadi.
+  - Shell oddiy http’da "Secure Context" tekshiruvini o‘tkazib yuboradi, chunki threadsiz build unga muhtoj emas. Faqat giroskop ishlamaydi: brauzerlar sensorlarni faqat HTTPS’da beradi.
+  - Oddiy http’da brauzer AudioWorklet bermaydi, Godot 4.7 esa uni tekshirmasdan yuklashga urinib, ishga tushmay qolardi. `tools/web/patch_engine.py` (release.sh eksportdan keyin chaqiradi) bu holda pozitsiya worklet’ini o‘tkazib yuboradi. Ovoz ScriptProcessor orqali chiqaveradi.
+  - Telefon birinchi kadrlarda shader kompilyatsiya qiladi va 3 soniyalik WebSocket handshake vaqti yetmay qolardi. Endi vaqt 12 soniya, LAN sahifasidagi avtomatik ulanish esa 1 soniyadan keyin boshlanadi.
+  - Chromium’da (Pixel 7 emulyatsiyasi) `http://10.0.0.89:7794/` dan ochib tekshirildi: sahifa yuklandi va o‘yin LAN serverga avtomatik kirdi ("Kirdi: … -> Yalpiz").
+- Hisob: token faqat rasmiy serverga yuboriladi. LAN va boshqa serverlarga hisob nomi oddiy ism sifatida boradi.
+- Test: `net_smoke.check_lan`: e’lon eshitiladi, HTTP sahifa beriladi, LAN tezliklari qo‘llanadi, o‘yin ichidan server ochish va yopish ishlaydi.
+
+**Cheklovlar.** Windows birinchi marta server ochilganda tarmoq ruxsatini so‘raydi: "Ruxsat berish" (xususiy tarmoq) kerak. Ba’zi mehmon/ofis Wi-Fi’lari qurilmalarni bir-biridan ajratadi (AP isolation): u yerda LAN o‘yin ishlamaydi. Brauzerda server ochib bo‘lmaydi, server faqat kompyuterdagi o‘yindan ochiladi.

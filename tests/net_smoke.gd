@@ -35,6 +35,10 @@ func wait_until(condition: Callable, seconds: float) -> bool:
 	return condition.call()
 
 
+const LAN_PORT := 7797
+const LAN_HTTP_PORT := 7799
+
+
 func run() -> void:
 	status_file = OS.get_cache_dir().path_join("karton_net_smoke_status.json")
 	DirAccess.remove_absolute(status_file)
@@ -63,6 +67,7 @@ func run() -> void:
 		check_status()
 		check_leave()
 		await check_account()
+		await check_lan()
 	if server_pid > 0:
 		OS.kill(server_pid)
 	if auth_pid > 0:
@@ -199,6 +204,8 @@ func check_account() -> void:
 	if not signed:
 		return
 	expect(account.account_name == "Sinovchi", "account name not taken from the service")
+	# Only the official server gets the account token: make the test server that one.
+	game.net.default_server = "ws://127.0.0.1:%d" % PORT
 	game.net.join("ws://127.0.0.1:%d" % PORT, "Boshqa ism")
 	var joined: bool = await wait_until(func(): return game.net.joined, 20.0)
 	expect(joined, "could not join with an account: " + game.net.status)
@@ -214,3 +221,53 @@ func check_account() -> void:
 	game.net.leave(false)
 	account.logout()
 	expect(not account.logged_in(), "still logged in after logout")
+
+
+## Wi-Fi play: a `--lan` server announces itself, serves the browser build over HTTP and sends
+## 60 snapshots a second; the game's own "Wi-Fi server ochish" starts and joins one.
+func check_lan() -> void:
+	game.net.leave()
+	await process_frame
+	var web_dir := OS.get_cache_dir().path_join("karton_net_smoke_web")
+	DirAccess.make_dir_recursive_absolute(web_dir)
+	var page := FileAccess.open(web_dir.path_join("index.html"), FileAccess.WRITE)
+	page.store_string("<!DOCTYPE html><title>sinov</title>")
+	page.close()
+	FileAccess.open(web_dir.path_join("ready"), FileAccess.WRITE).close()
+	var lan_pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+		"--", "--server", "--lan", "--port=%d" % LAN_PORT, "--bind=*", "--host-name=Wi-Fi sinov",
+		"--web-dir=" + web_dir, "--http-port=%d" % LAN_HTTP_PORT])
+	var heard: bool = await wait_until(func():
+		for server in game.lan.servers():
+			if int(server["address"].get_slice(":", 2)) == LAN_PORT:
+				return true
+		return false, 20.0)
+	expect(heard, "LAN server was not heard on the network")
+	if heard:
+		var server: Dictionary = game.lan.servers().filter(func(s): return s["name"] == "Wi-Fi sinov")[0]
+		expect(server["http"] == LAN_HTTP_PORT and server["protocol"] == game.net.PROTOCOL, "LAN announcement fields: %s" % server)
+	var http := HTTPRequest.new()
+	game.add_child(http)
+	var answer: Array = []
+	http.request_completed.connect(func(result, code, headers, body): answer.append_array([result, code, body.get_string_from_utf8()]))
+	http.request("http://127.0.0.1:%d/play/" % LAN_HTTP_PORT)
+	await wait_until(func(): return not answer.is_empty(), 5.0)
+	expect(answer.size() == 3 and answer[1] == 200 and str(answer[2]).contains("sinov"), "LAN page not served: %s" % [answer])
+	http.queue_free()
+	game.net.join("127.0.0.1:%d" % LAN_PORT, "Sinov")
+	var joined: bool = await wait_until(func(): return game.net.joined, 20.0)
+	expect(joined, "could not join the LAN server: " + game.net.status)
+	expect(game.net.interp_delay < 0.07 and game.net.send_rate >= 60.0,
+		"LAN rates not used: delay %.3f, send %.0f" % [game.net.interp_delay, game.net.send_rate])
+	game.net.leave()
+	OS.kill(lan_pid)
+	# Hosting from the game: a server process of our own, joined on 127.0.0.1.
+	game.lan.host_port = LAN_PORT + 1
+	game.lan.host()
+	joined = await wait_until(func(): return game.net.joined, 30.0)
+	expect(joined, "could not host and join a Wi-Fi server: %s / %s" % [game.lan.message, game.net.status])
+	expect(game.net.server_address == "ws://127.0.0.1:%d" % (LAN_PORT + 1), "hosted server address: " + game.net.server_address)
+	game.lan.stop_host()
+	await wait_until(func(): return false, 1.0)
+	expect(not game.lan.hosting(), "still hosting after stop")
+	expect(not game.online(), "still online after closing the hosted server")

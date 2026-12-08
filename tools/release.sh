@@ -30,6 +30,7 @@ done
 # Home screen app: manifest and icons (the shell links them).
 cp tools/web/app/manifest.webmanifest tools/web/app/icon-*.png build/web/
 # nginx serves these with gzip_static (/play/ in /etc/nginx/sites-available/karton): 39 MB wasm -> ~9 MB.
+python3 tools/web/patch_engine.py build/web/index.js
 gzip -9 -k -f build/web/index.wasm build/web/index.pck build/web/index.js
 
 echo "== package"
@@ -85,7 +86,10 @@ for f in "$WEB"/downloads/KartonShahar-*; do
 done
 sudo cp "$DIST/version.json" "$WEB/version.json"
 # The browser version at /play (the site rsync above excludes it).
-sudo rsync -a --delete build/web/ "$WEB/play/"
+sudo rsync -a --delete --exclude /v/ build/web/ "$WEB/play/"
+# A copy per version: a Wi-Fi server (scripts/lan.gd) serves phones the build of its own version.
+sudo mkdir -p "$WEB/play/v"
+sudo rsync -a --delete build/web/ "$WEB/play/v/$VERSION/"
 # Accounts (tools/auth): the service the game server and the clients ask about logins.
 sudo mkdir -p /opt/karton/auth
 sudo install -m 644 tools/auth/karton_auth.py /opt/karton/auth/karton_auth.py

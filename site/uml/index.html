@@ -295,6 +295,9 @@ flowchart LR
 	root --> snd["synth : Sfx<br/>AudioStreamPlayer pullari"]
 	root --> netn["Net : Node<br/>WebSocketMultiplayerPeer"]
 	root --> updn["Updater : Node<br/>HTTPRequest"]
+	root --> accn["Account : Node<br/>login, 30 kunlik sessiya"]
+	root --> lann["Lan : Node<br/>Wi-Fi server, UDP e’lon"]
+	lann --> lwn["LanWeb : Node<br/>telefonlarga HTTP :7780"]
 	root --> layer["CanvasLayer"]
 	layer --> hudn["hud : Hud (Control)"]
 	hudn --> spv["ShopPreview (SubViewport)"]
@@ -645,6 +648,21 @@ classDiagram
 		+label(action) String
 		-set_stick(value)
 		-send(action, pressed)
+	}
+	class Lan {
+		&lt;&lt;Node&gt;&gt;
+		+found: Dictionary
+		+host()
+		+stop_host()
+		+servers() Array
+		+address_lines() Array
+		-announce()
+		-prepare_web()
+	}
+	class LanWeb {
+		&lt;&lt;Node&gt;&gt;
+		+start(port, dir, game_port)
+		-answer(client, head)
 	}
 	class SettingsMenu {
 		&lt;&lt;Control&gt;&gt;

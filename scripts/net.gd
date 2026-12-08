@@ -24,6 +24,10 @@ const BOARD_RATE := 1.0
 const SEND_RATE := 30.0
 const STATUS_RATE := 5.0
 const INTERP_DELAY := 0.12
+## A LAN server sends a snapshot every frame and clients send their own state as often, so on a
+## Wi-Fi the other players are drawn ~60 ms behind instead of ~170 ms (interp_delay follows the rate).
+const LAN_SNAPSHOT_RATE := 60.0
+const LAN_SEND_RATE := 60.0
 ## Pause between rounds and after a finished series (the server moves on by itself).
 const ROUND_BREAK := 7.0
 const MATCH_BREAK := 12.0
@@ -66,6 +70,11 @@ var server_clock := 0.0
 var status_path := ""
 ## Account service the server asks about session tokens (`--auth=URL`; tools/auth/karton_auth.py).
 var auth_url := "http://127.0.0.1:8091/api"
+## Port this server listens on (LAN announcements).
+var peer_port := DEFAULT_PORT
+## Snapshots per second this server sends (a LAN server, `--lan`, sends LAN_SNAPSHOT_RATE).
+var snapshot_rate := SNAPSHOT_RATE
+var client_send_rate := SEND_RATE
 ## peer id -> true while its token is being checked.
 var checking: Dictionary = {}
 var next_pickup_id := 1
@@ -74,6 +83,11 @@ var shared_pickups: Dictionary = {}
 
 # ---- client -------------------------------------------------------------------------------
 var my_index := -1
+## Address of the server joined (the official one gets the account token, others a name).
+var server_address := ""
+## How far behind the newest snapshot others are drawn; set from the server's rate in s_match.
+var interp_delay := INTERP_DELAY
+var send_rate := SEND_RATE
 var player_name := ""
 var joined := false
 ## [server time, PackedFloat32Array of all actors] newest last
@@ -145,6 +159,7 @@ func start_server(port: int, bind_address: String, status_file: String) -> Error
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	role = Role.SERVER
+	peer_port = port
 	status_path = status_file
 	print("Karton server %s tinglayapti: %s:%d (protokol %d)" % [game.VERSION, bind_address, port, PROTOCOL])
 	write_status()
@@ -154,6 +169,16 @@ func start_server(port: int, bind_address: String, status_file: String) -> Error
 func _on_peer_connected(id: int) -> void:
 	if role == Role.SERVER:
 		greeting[id] = HELLO_TIMEOUT
+		no_delay(id)
+
+
+## Small packets leave at once instead of waiting to be merged (Nagle), every millisecond counts.
+func no_delay(id: int) -> void:
+	if OS.has_feature("web"):
+		return  # browsers send WebSocket frames at once already, and refuse the call
+	var socket := peer.get_peer(id) if peer != null and multiplayer.get_peers().has(id) else null
+	if socket != null:
+		socket.set_no_delay(true)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -260,7 +285,7 @@ func admit(id: int, nick: String, account: String) -> void:
 func reject(id: int, reason: String) -> void:
 	rpc_id(id, "s_reject", reason)
 	get_tree().create_timer(0.5).timeout.connect(func():
-		if peer and peer.get_peer(id) != null:
+		if peer_open(id):
 			peer.disconnect_peer(id))
 
 
@@ -354,7 +379,7 @@ func match_info(actor) -> Dictionary:
 	return {"seed": game.match_seed, "mode": game.mode, "bot_level": game.bot_level, "round": game.round_number,
 		"wins": game.round_wins, "index": actor_index(actor), "running": game.running, "finished": game.finished,
 		"match_finished": game.match_finished, "half": game.core.half_round, "remaining": game.round_remaining,
-		"version": game.VERSION}
+		"version": game.VERSION, "rate": snapshot_rate, "send": client_send_rate}
 
 
 func send_loadout(actor, message := "", equip := -1) -> void:
@@ -376,7 +401,7 @@ func server_step(delta: float) -> void:
 		greeting[id] -= delta
 		if greeting[id] <= 0.0:
 			greeting.erase(id)
-			if peer.get_peer(id) != null:
+			if peer_open(id):
 				peer.disconnect_peer(id)
 	status_in -= delta
 	if status_in <= 0.0:
@@ -402,7 +427,7 @@ func server_step(delta: float) -> void:
 				game.core.cancel_use()
 	snapshot_in -= delta
 	if snapshot_in <= 0.0:
-		snapshot_in += 1.0 / SNAPSHOT_RATE
+		snapshot_in += 1.0 / snapshot_rate
 		send_snapshot()
 	world_in -= delta
 	if world_in <= 0.0:
@@ -456,7 +481,7 @@ func on_round_ended() -> void:
 
 ## Whether peer `id` can still be written to (a closing socket refuses sends).
 func peer_open(id: int) -> bool:
-	if peer == null:
+	if peer == null or not multiplayer.get_peers().has(id):
 		return false
 	var socket := peer.get_peer(id)
 	return socket != null and socket.get_ready_state() == WebSocketPeer.STATE_OPEN
@@ -746,7 +771,14 @@ func join(address: String, nick: String) -> void:
 		return
 	if not address.contains("://"):
 		address = "ws://" + address
+	# "192.168.1.5" typed without a port means the game's own port.
+	var host_part := address.get_slice("://", 1).get_slice("/", 0)
+	if address.begins_with("ws://") and not host_part.contains(":"):
+		address = address.replace("://" + host_part, "://%s:%d" % [host_part, DEFAULT_PORT])
+	server_address = address
 	peer = WebSocketMultiplayerPeer.new()
+	# The default 3 s is short for a phone still compiling shaders in its first frames.
+	peer.handshake_timeout = 12.0
 	var error := peer.create_client(address)
 	if error != OK:
 		set_status("Manzil noto‘g‘ri: %s" % address, true)
@@ -770,10 +802,14 @@ func set_status(text: String, error: bool) -> void:
 
 func _on_connected() -> void:
 	set_status("Ulandi · o‘rin kutilmoqda…", false)
-	if game.account != null and game.account.logged_in():
-		rpc_id(1, "zc_login", game.account.token, PROTOCOL, game.VERSION)
+	no_delay(1)
+	var account = game.account
+	if account != null and account.logged_in() and server_address == default_server:
+		rpc_id(1, "zc_login", account.token, PROTOCOL, game.VERSION)
 	else:
-		rpc_id(1, "c_hello", player_name, PROTOCOL, game.VERSION)
+		# Other servers (LAN, self-hosted) cannot check a token: the account name goes as a plain name.
+		rpc_id(1, "c_hello", account.account_name if account != null and account.logged_in() else player_name,
+			PROTOCOL, game.VERSION)
 
 
 func _on_failed() -> void:
@@ -818,6 +854,9 @@ func s_match(info: Dictionary) -> void:
 		return
 	joined = true
 	my_index = int(info["index"])
+	var rate := float(info.get("rate", SNAPSHOT_RATE))
+	interp_delay = clampf(3.5 / maxf(rate, 1.0), 0.05, INTERP_DELAY)
+	send_rate = clampf(float(info.get("send", SEND_RATE)), 10.0, LAN_SEND_RATE)
 	snapshots.clear()
 	render_time = -1.0
 	client_pickups.clear()
@@ -869,8 +908,8 @@ func s_snapshot(head: PackedFloat32Array, data: PackedFloat32Array, shots: Array
 	snapshots.append([time, data])
 	while snapshots.size() > 12:
 		snapshots.pop_front()
-	if render_time < 0.0 or absf(render_time - (time - INTERP_DELAY)) > 0.6:
-		render_time = time - INTERP_DELAY
+	if render_time < 0.0 or absf(render_time - (time - interp_delay)) > 0.6:
+		render_time = time - interp_delay
 	game.round_remaining = head[1]
 	game.round_elapsed = head[2]
 	game.scores = [head[3], head[4]]
@@ -1126,14 +1165,14 @@ func client_step(delta: float) -> void:
 		return
 	send_in -= delta
 	if send_in <= 0.0:
-		send_in += 1.0 / SEND_RATE
+		send_in += 1.0 / send_rate
 		send_own_state()
 	if snapshots.size() < 1 or render_time < 0.0:
 		return
 	render_time += delta
 	# Drift back towards the newest snapshot minus the delay (clock skew, hiccups).
 	var newest := latest_time + (Time.get_ticks_msec() - latest_received) / 1000.0
-	render_time = lerpf(render_time, newest - INTERP_DELAY, minf(delta * 2.0, 1.0))
+	render_time = lerpf(render_time, newest - interp_delay, minf(delta * 2.0, 1.0))
 	var older: Array = snapshots[0]
 	var newer: Array = snapshots[snapshots.size() - 1]
 	for index in range(snapshots.size() - 1):

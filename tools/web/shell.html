@@ -186,7 +186,11 @@ const engine = new Engine(GODOT_CONFIG);
 		document.addEventListener('touchend', grab, { passive: true });
 	}
 
-	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	// A LAN server (scripts/lan_web.gd) serves this page over plain http://, which is not a "secure
+	// context"; the build without threads does not need one (no SharedArrayBuffer), so that one
+	// check is skipped. Only gyroscope aiming is lost there (browsers keep motion sensors for HTTPS).
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED })
+		.filter(function (item) { return GODOT_THREADS_ENABLED || item.indexOf('Secure Context') !== 0; });
 	if (missing.length !== 0) {
 		fail('Brauzeringizda o‘yin uchun kerakli imkoniyatlar yo‘q (WebGL 2):\n' + missing.join('\n')
 			+ '\nChrome, Edge, Firefox yoki Safari’ning yangi versiyasida oching.');

@@ -19,6 +19,7 @@ const CONTROLS := {
 	"replay_seed": ["Shu xaritani takrorlash", KEY_R], "bot_level": ["Botlar darajasi", KEY_F2],
 	"video_profile": ["Grafika profilini almashtirish", KEY_F3],
 	"game_mode": ["O‘yin rejimi", KEY_F4],
+	"fps_counter": ["FPS ko‘rsatkichi", KEY_F6],
 	"shop_one": ["Tanlov 1", KEY_1], "shop_two": ["Tanlov 2", KEY_2],
 	"shop_three": ["Tanlov 3", KEY_3], "shop_four": ["Tanlov 4", KEY_4],
 	"shop_five": ["Tanlov 5", KEY_5], "shop_six": ["Ustaxona · Pistoletlar", KEY_6],
@@ -40,7 +41,7 @@ const CHOICES := {
 	"ui_scale": ["Interfeys o‘lchami", {85: "85%", 100: "100%", 110: "110%", 115: "115%"}],
 	# Web only: caps the browser's device pixel ratio (a phone draws 3 pixels per CSS pixel otherwise).
 	"pixel_ratio": ["Brauzer ekran aniqligi", {0: "Qurilma bo‘yicha", 100: "1×", 150: "1.5×", 200: "2×"}],
-	"show_fps": ["FPS ko‘rsatish", {0: "O‘chiq", 1: "Yoqiq"}],
+	"show_fps": ["FPS ko‘rsatish (F6)", {0: "O‘chiq", 1: "FPS", 2: "FPS va kadr vaqti"}],
 }
 ## Video keys that only make sense in a browser (the settings page hides them elsewhere).
 const WEB_ONLY := ["pixel_ratio"]
