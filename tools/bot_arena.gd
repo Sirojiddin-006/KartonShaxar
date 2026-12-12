@@ -9,7 +9,7 @@ extends SceneTree
 ## --record=/abs/file.jsonl writes every bot decision as a behaviour-cloning sample.
 
 var game
-var options := {"matches": "4", "mode": "core", "level": "2", "rounds": "0", "weights": "", "offset": "0", "action": "", "record": ""}
+var options := {"matches": "4", "mode": "core", "level": "2", "rounds": "0", "weights": "", "offset": "0", "action": "", "record": "", "respawn": ""}
 
 
 func _initialize() -> void:
@@ -42,7 +42,9 @@ func run() -> void:
 ## Plays matches and returns round wins for the MLP side vs the plain side.
 func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 	var result := {"mlp": 0, "plain": 0, "draws": 0, "rounds": 0, "plants": 0, "seconds": 0.0, "results": {}, "round_time": 0.0, "throws": 0,
-		"folds": 0, "fold_fails": 0, "fold_fail_reasons": {}, "posts": 0, "side_wins": [0, 0], "reasons": {}, "uncontested": 0, "match_wins": []}
+		"folds": 0, "fold_fails": 0, "fold_fail_reasons": {}, "posts": 0, "side_wins": [0, 0], "reasons": {}, "uncontested": 0, "match_wins": [],
+		"tempo": {"first_death_sum": 0.0, "first_death_rounds": 0, "wipe_sum": 0.0, "wipe_rounds": 0, "scoring_sum": 0.0,
+			"deaths_plaza": 0, "deaths_near": 0, "deaths_far": 0, "respawns": 0}}
 	var started := Time.get_ticks_msec()
 	game.event_sink = func(kind: String, data: Dictionary) -> void:
 		match kind:
@@ -54,10 +56,15 @@ func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 				result["fold_fail_reasons"][reason] = result["fold_fail_reasons"].get(reason, 0) + 1
 			"post":
 				result["posts"] += 1
+			"respawn":
+				result["tempo"]["respawns"] += 1
 	var offset := int(options.get("offset", "0"))
 	for match_index in range(offset, offset + matches):
 		var mlp_team := match_index % 2
 		game.autoplay = true
+		if not str(options["respawn"]).is_empty():
+			# Capture comeback delay in seconds; 0 turns it off (the old rules).
+			game.respawn_delay = float(options["respawn"])
 		game.bot_level = int(options["level"])
 		game.mode = game.Mode.CORE if options["mode"] == "core" else game.Mode.CAPTURE
 		game.use_networks = [mlp_team == 0, mlp_team == 1]
@@ -76,11 +83,30 @@ func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 			var planted := false
 			var flying := 0
 			var entered := [false, false]
+			# Capture tempo: when the first actor falls, when a team is wiped, how long the zone scores.
+			var first_death := -1.0
+			var wipe_at := -1.0
+			var scoring := 0.0
+			var fallen := {}
 			while not game.finished and ticks < 60 * 200:
 				await physics_frame
 				ticks += 1
 				for team in range(2):
 					entered[team] = entered[team] or game.occupants[team] > 0
+				if first_death < 0.0 and game.alive_counts[0] + game.alive_counts[1] < game.actors.size():
+					first_death = game.round_elapsed
+				if wipe_at < 0.0 and game.sweep_team >= 0:
+					wipe_at = game.round_elapsed
+				if game.capture_rate > 0.0:
+					scoring += 1.0 / 60.0
+				# Where fights are lost: each fall by distance from the centre (plaza is 9 m from it).
+				for actor in game.actors:
+					if not actor.alive and not fallen.has(actor):
+						fallen[actor] = true
+						var spot: Vector3 = actor.position
+						var ring := "plaza" if maxf(absf(spot.x), absf(spot.z)) < 9.0 else (
+							"near" if maxf(absf(spot.x), absf(spot.z)) < 21.0 else "far")
+						result["tempo"]["deaths_" + ring] += 1
 				if game.throwables.size() > flying:
 					result["throws"] += game.throwables.size() - flying
 				flying = game.throwables.size()
@@ -100,6 +126,14 @@ func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 				result["reasons"][reason] = result["reasons"].get(reason, 0) + 1
 				if game.last_winner >= 0 and maxf(game.scores[0], game.scores[1]) >= game.TARGET_SCORE and not entered[1 - game.last_winner]:
 					result["uncontested"] += 1
+				var tempo: Dictionary = result["tempo"]
+				if first_death >= 0.0:
+					tempo["first_death_sum"] += first_death
+					tempo["first_death_rounds"] += 1
+				if wipe_at >= 0.0:
+					tempo["wipe_sum"] += wipe_at
+					tempo["wipe_rounds"] += 1
+				tempo["scoring_sum"] += scoring
 			if game.last_winner >= 0:
 				# side_wins: [attackers, defenders] in core mode, [Yalpiz, Marjon] in capture mode.
 				var attackers_won: bool = game.mode == game.Mode.CORE and game.last_winner == game.core.attackers()
@@ -117,4 +151,9 @@ func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 				break
 			game.next_round()
 	result["seconds"] = (Time.get_ticks_msec() - started) / 1000.0
+	# Capture tempo summary: rounds with a wipe, mean first death and wipe times, mean scoring seconds.
+	var tempo: Dictionary = result["tempo"]
+	tempo["first_death"] = tempo["first_death_sum"] / maxi(tempo["first_death_rounds"], 1)
+	tempo["wipe_time"] = tempo["wipe_sum"] / maxi(tempo["wipe_rounds"], 1)
+	tempo["scoring"] = tempo["scoring_sum"] / maxi(result["rounds"], 1)
 	return result

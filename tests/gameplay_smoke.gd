@@ -49,6 +49,7 @@ func run() -> void:
 	check_carry_and_armor()
 	check_armor_mechanics()
 	check_wipe_sweep()
+	check_capture_respawn()
 	check_bot_profiles()
 	await create_timer(0.35).timeout
 	print("Gameplay smoke test failures: ", failures)
@@ -658,6 +659,38 @@ func check_wipe_sweep() -> void:
 	expect(game.finished and game.last_winner == 0 and game.round_remaining > 10.0, "Survivors who take the lead in the centre win at once")
 	game.set_running(false)
 	game.build_match(game.match_seed)
+
+
+## Capture comeback: one extra life a round, back at base after respawn_delay without the dropped
+## gun; a team waiting for its comeback is not wiped.
+func check_capture_respawn() -> void:
+	game.mode = game.Mode.CAPTURE
+	game.build_match(game.match_seed)
+	game.set_running(true)
+	var marjon: Array = game.actors.filter(func(actor): return actor.team == 1)
+	var bot = marjon[0]
+	bot.loadout.slots[Workshop.Slot.PRIMARY] = 10
+	for actor in marjon:
+		actor.alive = false
+		game.knocked_out(actor)
+	expect(game.respawn_queue.has(bot) and game.waiting(1) == marjon.size(), "Fallen capture actors wait for a comeback")
+	expect(game.pickups.size() > 0, "The fallen bot drops its main gun")
+	game._physics_process(0.1)
+	expect(game.sweep_team == -1 and not game.finished, "A team waiting for its comeback is not wiped")
+	for step in range(int(game.respawn_delay * 10.0) + 2):
+		game._physics_process(0.1)
+	expect(bot.alive and game.arena.in_base(1, bot.position), "The bot is back at its base after the delay")
+	expect(bot.loadout.slots[Workshop.Slot.PRIMARY] == -1 and bot.weapon_index == bot.loadout.slots[Workshop.Slot.PISTOL],
+		"The comeback holds the pistol, the main gun stayed where it fell")
+	for actor in marjon:
+		actor.alive = false
+		game.knocked_out(actor)
+	expect(not game.respawn_queue.has(bot), "Only one comeback per round")
+	game._physics_process(0.1)
+	expect(game.sweep_team == 0, "With no lives left the wipe starts the sweep")
+	game.set_running(false)
+	game.build_match(game.match_seed)
+	expect(game.respawn_queue.is_empty() and game.respawned.is_empty(), "A new match clears the comebacks")
 
 
 func check_bot_profiles() -> void:

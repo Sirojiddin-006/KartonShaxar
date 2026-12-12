@@ -83,7 +83,9 @@ static func draw_scoreboard_row(hud, rect: Rect2, columns: Array, y: float, acto
 	if game.round_mvp == actor:
 		name += "  ★"
 	hud.text(name, Vector2(rect.position.x + 38, y + 17), 14, color)
-	if not actor.alive:
+	if not actor.alive and game.respawn_queue.has(actor):
+		hud.text("qaytadi %d s" % ceili(game.respawn_queue[actor]), Vector2(rect.position.x + 150, y + 17), 10, Paper.TEAL, true)
+	elif not actor.alive:
 		hud.text("yiqilgan", Vector2(rect.position.x + 150, y + 17), 10, Paper.RED, true)
 	elif own_team:
 		# Teammates' armour as small pen drawings (faint when worn down below half).
@@ -232,6 +234,12 @@ static func draw_spectate_bar(hud, screen: Vector2) -> void:
 			line += " · %s" % game.player.last_weapon
 		line += " · %d HP qoldi" % killer.hp if killer.alive else " · u ham yiqildi"
 		hud.tag(line, Vector2(screen.x * 0.5, rect.position.y - 22), 13, Paper.RED)
+	# Capture comeback: a big countdown above the bar while the player waits for it.
+	if game.respawn_queue.has(game.player):
+		hud.tag("Bazada qaytish: %d s" % ceili(game.respawn_queue[game.player]),
+			Vector2(screen.x * 0.5, rect.position.y - 56), 18, Paper.TEAL, true)
+	elif game.mode == game.Mode.CAPTURE and game.respawned.has(game.player):
+		hud.tag("Bu raundda boshqa jon yo‘q", Vector2(screen.x * 0.5, rect.position.y - 56), 13, Paper.INK_SOFT)
 	if ally == null:
 		hud.center_text("Tirik jamoadosh qolmadi", rect.get_center() + Vector2(0, 6), 15, Paper.INK_SOFT)
 		return

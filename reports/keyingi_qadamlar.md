@@ -105,7 +105,7 @@ Boshqa g'oyalar:
 
 ## Ochiq texnik masalalar (Demo 0.8 dan)
 
-- **Markaz tempi.** `TARGET_SCORE` 30 ga, `ROUND_TIME` 70 ga oshirildi, lekin o'rtacha raund hali ham ~34 s. Ko'p raundlar wipe bilan tugashi mumkin, lekin wipe bilan tugagan raundlar alohida sanalmagan.
+- **Markaz tempi** (2026-12-12). Wipe ulushi 89% edi. Markaz rejimiga raundiga bitta qayta tug‘ilish (10 s) qo‘shilgach, u 27% ga tushdi (`OYIN_REJASI.md`, "Markaz rejimi tempi"). Endi raundlar deyarli 70 s gacha cho‘ziladi va raqibsiz yutishlar 7 dan 17 ga oshdi; `ROUND_TIME`/`TARGET_SCORE` keyingi qadamda sozlanishi mumkin.
 - ~~**Markazda utility.**~~ Demo 0.9 da yopildi: botlar endi markazda ham utility otadi (51 ta).
 - **Suv yadrosi balansi.** Hujum 59% raund yutyapti (119 raund, daraja 2). Yadro 64 marta o'rnatildi, 15 marta yorildi, 16 marta muhrlandi.
 - ~~**Buklash xatolari.**~~ 2026-12-05 da tuzatildi (yuqoriga qarang).

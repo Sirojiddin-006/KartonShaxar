@@ -428,3 +428,35 @@ https://game.ziro.uz/uml da professional uslubdagi arxitektura sahifasi (`site/u
 - Test: `net_smoke.check_lan`: e’lon eshitiladi, HTTP sahifa beriladi, LAN tezliklari qo‘llanadi, o‘yin ichidan server ochish va yopish ishlaydi.
 
 **Cheklovlar.** Windows birinchi marta server ochilganda tarmoq ruxsatini so‘raydi: "Ruxsat berish" (xususiy tarmoq) kerak. Ba’zi mehmon/ofis Wi-Fi’lari qurilmalarni bir-biridan ajratadi (AP isolation): u yerda LAN o‘yin ishlamaydi. Brauzerda server ochib bo‘lmaydi, server faqat kompyuterdagi o‘yindan ochiladi.
+
+## Markaz rejimi tempi: 1-bosqich (foydalanuvchi talabi, 2026-12-12)
+
+**Talab.** Markaz rejimida raundlarning ~85% i bir jamoaning to‘liq qirilishi (wipe) bilan tugaydi, zona deyarli rol o‘ynamaydi. Maqsad: wipe ulushi ≤70%. Har bir qadam avval reja, keyin tasdiq bilan qilinadi.
+
+**Sinab ko‘rilganlar** (24 match, daraja 2, bir xil seed’lar, `tools/bot_arena.gd` tempo ko‘rsatkichlari):
+- **A, markazga pana** (4 quti + 4 devor): wipe 88–90%. Foyda yo‘q, chunki o‘limlarning ~70% i maydongacha, yo‘llarda bo‘ladi. Kodi olib tashlandi; patch repodan tashqarida saqlangan.
+- **B, qisqaroq raund** (50 s, 22 ochko, sweep 8 s): wipe 78%, lekin raqibsiz yutishlar ko‘paydi. Qaytarildi.
+- **C, qayta tug‘ilish** (tanlandi):
+
+| Variant | Raund | Wipe | O‘rtacha raund | Zona ochko yig‘adi | Raqibsiz yutish | Tomonlar |
+|---|---|---|---|---|---|---|
+| Respawn yo‘q (boshlang‘ich) | 177 | **89%** | 41.6 s | 10.0 s | 7 | 98–79 |
+| Respawn 6 s | 181 | 39% | 64.7 s | 16.8 s | 14 | 81–98 |
+| **Respawn 10 s** | 176 | **27%** | 66.4 s | 19.6 s | 17 | 86–89 |
+| Respawn 14 s | 184 | 16% | 66.1 s | 20.0 s | 28 | 94–89 |
+| Respawn 10 s + pana | 182 | 26% | 66.2 s | 18.7 s | 15 | 81–100 |
+
+**Bajarildi (C).**
+- Markaz rejimida har bir o‘yinchi va bot raundda **bitta qo‘shimcha jon** oladi: yiqilgandan 10 s keyin (`game.RESPAWN_DELAY`, `game.respawn_delay`) o‘z bazasida qaytadi. Ikkinchi marta yiqilsa, raund oxirigacha chiqib ketadi. Raund tugashiga 12 s dan kam qolganda yoki sweep boshlangan bo‘lsa, qaytish bo‘lmaydi.
+- Asosiy qurol yiqilgan joyda qoladi. O‘yinchi pistolet, qolgan utility va zirh bilan qaytadi, raund o‘rtasida xarid yo‘q.
+- **Wipe** endi "tirik ham, qaytishni kutayotgan ham yo‘q" degani; faqat shunda sweep boshlanadi.
+- Ekran: o‘lgan o‘yinchida "Bazada qaytish: N s", keyin "Bu raundda boshqa jon yo‘q". Tab jadvalida "qaytadi N s".
+- Onlayn: qaytishni server qiladi va inson o‘yinchiga joy (`s_place`) hamda jihoz (`s_loadout`) yuboradi. Klient o‘z o‘yinchisini `reset_at_base` bilan tiriltiradi. Protokol 6.
+- Suv yadrosi rejimi o‘zgarmadi.
+- `bot_arena --respawn=N` kechikishni o‘zgartiradi, `0` uni o‘chiradi. Natijada `tempo.respawns` soni ham chiqadi (10 s da raundiga ~8 ta).
+- Test: `gameplay_smoke.check_capture_respawn`. Hamma testlar o‘tadi.
+
+**Ochiq savollar.**
+- Raundlar endi deyarli to‘liq 70 s davom etadi (66 s). 55% i vaqt tugaganda ochko bilan hal bo‘ladi.
+- Raqibsiz yutishlar 7 dan 17 ga ko‘paydi.
+- Ikkalasi ham `ROUND_TIME`/`TARGET_SCORE` ni keyingi qadamda sozlashni talab qilishi mumkin.

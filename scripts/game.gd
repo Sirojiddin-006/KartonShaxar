@@ -47,6 +47,11 @@ const CAPTURE_CROWD := 0.2
 ## Capture: a wipe no longer ends the round. The survivors get this long (at most) to overtake the
 ## points of the fallen team in the centre; then the points decide.
 const SWEEP_TIME := 12.0
+## Capture: everyone has one extra life per round, back at base RESPAWN_DELAY seconds after the fall
+## (85% of rounds used to end in a wipe). No comeback when less than respawn_delay + RESPAWN_MARGIN
+## is left; a team is wiped only with nobody alive and nobody waiting.
+const RESPAWN_DELAY := 10.0
+const RESPAWN_MARGIN := 2.0
 ## Grenade knockback at the centre (velocity units) for loose boxes and for actors, and how much smoke it blows away.
 ## The actor push was 9 like the boxes; that let attackers clear sites too easily in the core mode (attack ~65%).
 const GRENADE_PUSH := 9.0
@@ -85,6 +90,11 @@ var occupants := [0, 0]
 var capture_owner := -1
 ## Capture: team whose opponents were all knocked out (sweep window running), else -1.
 var sweep_team := -1
+## Seconds before a fallen actor's comeback (bot_arena --respawn=N; 0 turns it off).
+var respawn_delay := RESPAWN_DELAY
+## Capture: actor -> seconds until it is back; actors that used their extra life this round.
+var respawn_queue: Dictionary = {}
+var respawned: Dictionary = {}
 ## Points per second the centre owner is earning right now (contested centres earn less).
 var capture_rate := 0.0
 var fold_index := -1
@@ -379,6 +389,8 @@ func reset_round_state() -> void:
 	capture_owner = -1
 	capture_rate = 0.0
 	sweep_team = -1
+	respawn_queue.clear()
+	respawned.clear()
 	fold_index = -1
 	workshop = Workshop.new()
 	workshop_open = false
@@ -903,6 +915,7 @@ func _physics_process(delta: float) -> void:
 		return
 	round_remaining = maxf(round_remaining - delta, 0.0)
 	round_elapsed += delta
+	step_respawns(delta)
 	fold_cooldown = maxf(fold_cooldown - delta, 0.0)
 	notice_time = maxf(notice_time - delta, 0.0)
 	hit_marker = maxf(hit_marker - delta, 0.0)
@@ -940,9 +953,10 @@ func _physics_process(delta: float) -> void:
 		capture_owner = 0 if occupants[0] > occupants[1] else 1
 		capture_rate = capture_rate_for(occupants[capture_owner], occupants[1 - capture_owner])
 		scores[capture_owner] += delta * capture_rate
-	if sweep_team == -1 and alive_counts[0] != alive_counts[1] and (alive_counts[0] == 0 or alive_counts[1] == 0):
-		begin_sweep(0 if alive_counts[0] > 0 else 1)
-	if alive_counts[0] == 0 and alive_counts[1] == 0 or maxf(scores[0], scores[1]) >= TARGET_SCORE or round_remaining <= 0.0:
+	var out := [alive_counts[0] == 0 and waiting(0) == 0, alive_counts[1] == 0 and waiting(1) == 0]
+	if sweep_team == -1 and out[0] != out[1]:
+		begin_sweep(1 if out[0] else 0)
+	if out[0] and out[1] or maxf(scores[0], scores[1]) >= TARGET_SCORE or round_remaining <= 0.0:
 		end_round()
 	elif sweep_team >= 0 and scores[sweep_team] > scores[1 - sweep_team]:
 		# The survivors lead and nobody is left to take it back.
@@ -954,6 +968,8 @@ func client_physics(delta: float) -> void:
 	notice_time = maxf(notice_time - delta, 0.0)
 	if not running:
 		return
+	for actor in respawn_queue:
+		respawn_queue[actor] = maxf(respawn_queue[actor] - delta, 0.0)
 	fold_cooldown = maxf(fold_cooldown - delta, 0.0)
 	hit_marker = maxf(hit_marker - delta, 0.0)
 	age_entries(kill_feed, delta)
@@ -969,6 +985,51 @@ func client_physics(delta: float) -> void:
 	fold_index = arena.nearby_panel(player.position, -player.global_basis.z) if player.alive else -1
 	if mode == Mode.CORE:
 		core.update_visual()
+
+
+## Capture: a fallen actor comes back once a round, if there is time left to matter.
+func schedule_respawn(actor) -> void:
+	if mode != Mode.CAPTURE or respawn_delay <= 0.0 or respawned.has(actor) or sweep_team >= 0:
+		return
+	if round_remaining <= respawn_delay + RESPAWN_MARGIN:
+		return
+	respawn_queue[actor] = respawn_delay
+
+
+## Members of `team` waiting for their comeback.
+func waiting(team: int) -> int:
+	var count := 0
+	for actor in respawn_queue:
+		if actor.team == team:
+			count += 1
+	return count
+
+
+func step_respawns(delta: float) -> void:
+	for actor in respawn_queue.keys():
+		respawn_queue[actor] -= delta
+		if respawn_queue[actor] <= 0.0:
+			respawn_actor(actor)
+
+
+## Back at base with what the actor still carries (the main gun stayed where it fell).
+func respawn_actor(actor) -> void:
+	respawn_queue.erase(actor)
+	respawned[actor] = true
+	actor.reset_at_base()
+	var kit := loadout_of(actor)
+	var best: int = kit.slots[Workshop.Slot.PRIMARY] if kit.slots[Workshop.Slot.PRIMARY] >= 0 else kit.slots[Workshop.Slot.PISTOL]
+	if actor.is_player:
+		spectate_index = -1
+		actor.reset_equipment()
+		kit.equipped = best if best >= 0 else Workshop.KNIFE_INDEX
+		equip_active_weapon()
+		notify("Bazada qaytdingiz · bu raundda boshqa jon yo‘q", 2.0)
+	else:
+		actor.equip_bot_weapon(best if best >= 0 else 0)
+	log_event("respawn", {"actor": actor})
+	if hosting():
+		net.on_respawn(actor)
 
 
 ## Capture: every opponent of `team` is down. The round goes on for at most SWEEP_TIME so the
@@ -2013,6 +2074,7 @@ func knocked_out(actor) -> void:
 		spawn_pickup(Workshop.SEAL_KIT_INDEX, {}, actor.position + Vector3.UP * 1.0,
 			Vector3(random.randf_range(-1, 1), 1.5, random.randf_range(-1, 1)))
 	record_kill(actor)
+	schedule_respawn(actor)
 	if team_brains.size() == 2:
 		var killer: Vector3 = actor.last_hit_from if actor.last_hit_from != Vector3.INF else actor.position
 		team_brains[actor.team].perception.teammate_down(actor.position, killer)

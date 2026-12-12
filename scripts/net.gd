@@ -15,7 +15,7 @@ const Throwable := preload("res://scripts/throwable.gd")
 const CoreMode := preload("res://scripts/core_mode.gd")
 
 ## Bump when any RPC below changes; the server refuses clients with another number.
-const PROTOCOL := 5
+const PROTOCOL := 6
 const DEFAULT_PORT := 7777
 const CONFIG_PATH := "res://data/online.json"
 const SNAPSHOT_RATE := 20.0
@@ -380,6 +380,15 @@ func match_info(actor) -> Dictionary:
 		"wins": game.round_wins, "index": actor_index(actor), "running": game.running, "finished": game.finished,
 		"match_finished": game.match_finished, "half": game.core.half_round, "remaining": game.round_remaining,
 		"version": game.VERSION, "rate": snapshot_rate, "send": client_send_rate}
+
+
+## Capture comeback (game.respawn_actor): a human's client gets its place and what it carries; the
+## snapshot's F_ALIVE brings everyone else's puppet back.
+func on_respawn(actor) -> void:
+	if actor.remote_peer == 0 or not peer_open(actor.remote_peer):
+		return
+	rpc_id(actor.remote_peer, "s_place", actor.position, actor.rotation.y)
+	send_loadout(actor, "Bazada qaytdingiz · bu raundda boshqa jon yo‘q", actor.weapon_index)
 
 
 func send_loadout(actor, message := "", equip := -1) -> void:
@@ -939,8 +948,17 @@ func apply_own_state(data: PackedFloat32Array) -> void:
 	player.flash_in = maxf(player.flash_in, data[at + 11]) if data[at + 11] > player.flash_in + 0.3 else player.flash_in
 	if player.alive and not alive:
 		player.net_knock_out()
+		# The comeback timer the server keeps, mirrored for the HUD (counts down in client_physics).
+		game.schedule_respawn(player)
 	elif not player.alive and alive and game.running:
-		player.alive = true
+		# Back from the dead (capture comeback): view, hands and collisions as at a round start;
+		# s_place and s_loadout from the server follow with the exact place and the gun.
+		var health: int = player.hp
+		player.reset_at_base()
+		player.hp = health
+		game.spectate_index = -1
+		game.respawn_queue.erase(player)
+		game.respawned[player] = true
 
 
 func draw_shot(shot: Array) -> void:
