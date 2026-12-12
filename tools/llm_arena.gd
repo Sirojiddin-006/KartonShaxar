@@ -562,7 +562,7 @@ func mode_line(team: int) -> String:
 	if game.mode != game.Mode.CORE:
 		var owner: String = "nobody" if game.capture_owner < 0 else TEAM_NAMES[game.capture_owner]
 		return "MODE Markaz (capture): the team with more players in the center zone scores (faster with more players and fewer enemies inside; equal numbers score nothing); %d points wins the round. A wipe does not: the survivors get at most %d s to pass the fallen team's points in the center (they win at once when ahead), else points at time-out. Points %s %.1f - %.1f %s. Zone held by: %s (inside: %d vs %d)." % [
-			int(game.TARGET_SCORE), int(game.SWEEP_TIME), TEAM_NAMES[0], game.scores[0], game.scores[1], TEAM_NAMES[1], owner, game.occupants[0], game.occupants[1]]
+			int(game.target_score), int(game.SWEEP_TIME), TEAM_NAMES[0], game.scores[0], game.scores[1], TEAM_NAMES[1], owner, game.occupants[0], game.occupants[1]]
 	var core = game.core
 	var side := "ATTACK" if core.attackers() == team else "DEFEND"
 	var text := "MODE Suv yadrosi (core): your team is on %s. Attackers carry the core to site A or B of the defenders and plant it (%.0f s); it bursts after %.0f s unless a defender seals it: stand next to it ({\"go\":\"core\"}) with no enemy in sight for %.0f s (%.0f s with a seal kit). Once planted, wiping the attackers does not win: the core must still be sealed. Sides swap after round %d. Core: %s" % [

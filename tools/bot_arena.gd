@@ -9,7 +9,7 @@ extends SceneTree
 ## --record=/abs/file.jsonl writes every bot decision as a behaviour-cloning sample.
 
 var game
-var options := {"matches": "4", "mode": "core", "level": "2", "rounds": "0", "weights": "", "offset": "0", "action": "", "record": "", "respawn": ""}
+var options := {"matches": "4", "mode": "core", "level": "2", "rounds": "0", "weights": "", "offset": "0", "action": "", "record": "", "respawn": "", "round": "", "target": "", "lonely": ""}
 
 
 func _initialize() -> void:
@@ -65,6 +65,12 @@ func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 		if not str(options["respawn"]).is_empty():
 			# Capture comeback delay in seconds; 0 turns it off (the old rules).
 			game.respawn_delay = float(options["respawn"])
+		if not str(options["round"]).is_empty():
+			game.round_length = float(options["round"])
+		if not str(options["target"]).is_empty():
+			game.target_score = float(options["target"])
+		if not str(options["lonely"]).is_empty():
+			game.lonely_rate = float(options["lonely"])
 		game.bot_level = int(options["level"])
 		game.mode = game.Mode.CORE if options["mode"] == "core" else game.Mode.CAPTURE
 		game.use_networks = [mlp_team == 0, mlp_team == 1]
@@ -124,7 +130,7 @@ func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 				# Capture: why rounds end (scores stripped), and score wins where the loser never set foot in the zone.
 				var reason: String = str(game.round_reason).get_slice(" ·", 0).rstrip(" 0123456789–")
 				result["reasons"][reason] = result["reasons"].get(reason, 0) + 1
-				if game.last_winner >= 0 and maxf(game.scores[0], game.scores[1]) >= game.TARGET_SCORE and not entered[1 - game.last_winner]:
+				if game.last_winner >= 0 and maxf(game.scores[0], game.scores[1]) >= game.target_score and not entered[1 - game.last_winner]:
 					result["uncontested"] += 1
 				var tempo: Dictionary = result["tempo"]
 				if first_death >= 0.0:

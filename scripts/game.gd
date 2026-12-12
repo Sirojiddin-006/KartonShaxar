@@ -25,8 +25,11 @@ const Lan := preload("res://scripts/lan.gd")
 const PICKUP_RANGE := 2.0
 const PICKUP_CLUSTER := 4
 const PICKUP_CLUSTER_RADIUS := 3.5
-const ROUND_TIME := 70.0
-const TARGET_SCORE := 30.0
+const ROUND_TIME := 60.0
+const TARGET_SCORE := 26.0
+## Capture points slow down while the holder's opponents are down (waiting for their comeback): the
+## rate goes from LONELY_RATE with nobody standing up to 1 with the whole team alive.
+const LONELY_RATE := 0.25
 const SERIES_TARGET := 5
 const MAP_SEEDS := [27018, 27019, 27020]
 ## Seconds a team must stand alone at a lane post to take it.
@@ -92,6 +95,11 @@ var capture_owner := -1
 var sweep_team := -1
 ## Seconds before a fallen actor's comeback (bot_arena --respawn=N; 0 turns it off).
 var respawn_delay := RESPAWN_DELAY
+## Capture round length and points goal (bot_arena --round=N --target=N for balance runs).
+var round_length := ROUND_TIME
+var target_score := TARGET_SCORE
+## LONELY_RATE for this match (bot_arena --lonely=X; 1 turns the slowdown off; online from s_match).
+var lonely_rate := LONELY_RATE
 ## Capture: actor -> seconds until it is back; actors that used their extra life this round.
 var respawn_queue: Dictionary = {}
 var respawned: Dictionary = {}
@@ -430,7 +438,7 @@ func reset_round_state() -> void:
 
 
 func round_time() -> float:
-	return CoreMode.ROUND_TIME if mode == Mode.CORE else ROUND_TIME
+	return CoreMode.ROUND_TIME if mode == Mode.CORE else round_length
 
 
 func series_target() -> int:
@@ -952,11 +960,12 @@ func _physics_process(delta: float) -> void:
 	if occupants[0] != occupants[1]:
 		capture_owner = 0 if occupants[0] > occupants[1] else 1
 		capture_rate = capture_rate_for(occupants[capture_owner], occupants[1 - capture_owner])
+		capture_rate *= lonely_factor(capture_owner)
 		scores[capture_owner] += delta * capture_rate
 	var out := [alive_counts[0] == 0 and waiting(0) == 0, alive_counts[1] == 0 and waiting(1) == 0]
 	if sweep_team == -1 and out[0] != out[1]:
 		begin_sweep(1 if out[0] else 0)
-	if out[0] and out[1] or maxf(scores[0], scores[1]) >= TARGET_SCORE or round_remaining <= 0.0:
+	if out[0] and out[1] or maxf(scores[0], scores[1]) >= target_score or round_remaining <= 0.0:
 		end_round()
 	elif sweep_team >= 0 and scores[sweep_team] > scores[1 - sweep_team]:
 		# The survivors lead and nobody is left to take it back.
@@ -1064,7 +1073,7 @@ func end_round() -> void:
 	if int(scores[0]) != int(scores[1]) or sweep_team >= 0 and scores[0] != scores[1]:
 		winner = 0 if scores[0] > scores[1] else 1
 		round_reason = "Markaz ochkolari %d–%d" % [int(scores[0]), int(scores[1])]
-		if maxf(scores[0], scores[1]) >= TARGET_SCORE:
+		if maxf(scores[0], scores[1]) >= target_score:
 			round_reason = "Markaz to‘liq egallandi · %d–%d" % [int(scores[0]), int(scores[1])]
 		elif sweep_team >= 0:
 			round_reason = ("Raqib yiqitildi, markaz olindi · %d–%d" if winner == sweep_team
@@ -1154,6 +1163,12 @@ func assister_for(victim, killer):
 
 ## Centre points per second for `more` occupants against `fewer` enemies: the crowd bonus scaled by
 ## the share of the zone the majority holds outright (3 v 1 earns 2/3 of an uncontested 3).
+## Share of the full capture rate `team` gets while some of its opponents are down.
+func lonely_factor(team: int) -> float:
+	var standing := float(alive_counts[1 - team]) / maxf(float(actors.size()) / 2.0, 1.0)
+	return lerpf(lonely_rate, 1.0, clampf(standing, 0.0, 1.0))
+
+
 static func capture_rate_for(more: int, fewer: int) -> float:
 	if more <= fewer:
 		return 0.0
@@ -2157,6 +2172,9 @@ func net_enter_match(info: Dictionary) -> void:
 	round_wins = info["wins"]
 	core.half_round = int(info["half"])
 	round_remaining = float(info["remaining"])
+	round_length = float(info.get("round_length", ROUND_TIME))
+	target_score = float(info.get("target", TARGET_SCORE))
+	lonely_rate = float(info.get("lonely", LONELY_RATE))
 	finished = bool(info["finished"])
 	match_finished = bool(info["match_finished"])
 	menu_open = false

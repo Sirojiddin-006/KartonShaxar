@@ -279,6 +279,9 @@ func draw_score(screen: Vector2) -> void:
 		elif game.capture_owner == 1:
 			callout = "MARKAZ MARJONDA"
 			color = RED
+		if game.capture_owner >= 0 and game.lonely_factor(game.capture_owner) < 0.6:
+			# Most opponents are down: the centre fills slowly until they are back.
+			callout += " · SEKIN"
 		if game.occupants[0] > 0 and game.occupants[1] > 0:
 			callout = "BAHS %d:%d" % [game.occupants[0], game.occupants[1]]
 			if game.capture_owner < 0:
@@ -286,7 +289,7 @@ func draw_score(screen: Vector2) -> void:
 		if game.sweep_team >= 0:
 			callout = "%s SO‘NGGI HUJUMDA" % ["YALPIZ", "MARJON"][game.sweep_team]
 			color = TEAL if game.sweep_team == 0 else RED
-		line = "%s · %d–%d / %d" % [callout, int(game.scores[0]), int(game.scores[1]), int(game.TARGET_SCORE)]
+		line = "%s · %d–%d / %d" % [callout, int(game.scores[0]), int(game.scores[1]), int(game.target_score)]
 	var width := mono_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 44.0
 	Paper.panel(self, Rect2(x - width / 2, 84, width, 24), Paper.Style.TORN)
 	center_text(line, Vector2(x, 100), 11, color, true)
@@ -677,7 +680,7 @@ func draw_controls_card(rect: Rect2) -> void:
 	Paper.panel(self, rect, Paper.Style.KRAFT)
 	text("Boshqaruv", rect.position + Vector2(26, 48), 34, CHALK)
 	var goal := "%d soniyali raundlar. Markazni egallang yoki raqibni yiqiting. Birinchi %d g‘alaba." % [
-		int(game.ROUND_TIME), game.SERIES_TARGET]
+		int(game.round_length), game.SERIES_TARGET]
 	if game.mode == game.Mode.CORE:
 		goal = "Yadroni saytga o‘rnating yoki himoyada muhrlang. Birinchi %d g‘alaba." % game.series_target()
 	# The goal is a reminder on a sticky note, stuck on the board a little crooked.

@@ -15,7 +15,7 @@ const Throwable := preload("res://scripts/throwable.gd")
 const CoreMode := preload("res://scripts/core_mode.gd")
 
 ## Bump when any RPC below changes; the server refuses clients with another number.
-const PROTOCOL := 6
+const PROTOCOL := 7
 const DEFAULT_PORT := 7777
 const CONFIG_PATH := "res://data/online.json"
 const SNAPSHOT_RATE := 20.0
@@ -379,7 +379,8 @@ func match_info(actor) -> Dictionary:
 	return {"seed": game.match_seed, "mode": game.mode, "bot_level": game.bot_level, "round": game.round_number,
 		"wins": game.round_wins, "index": actor_index(actor), "running": game.running, "finished": game.finished,
 		"match_finished": game.match_finished, "half": game.core.half_round, "remaining": game.round_remaining,
-		"version": game.VERSION, "rate": snapshot_rate, "send": client_send_rate}
+		"version": game.VERSION, "rate": snapshot_rate, "send": client_send_rate,
+		"round_length": game.round_length, "target": game.target_score, "lonely": game.lonely_rate}
 
 
 ## Capture comeback (game.respawn_actor): a human's client gets its place and what it carries; the

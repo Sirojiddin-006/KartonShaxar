@@ -456,7 +456,33 @@ https://game.ziro.uz/uml da professional uslubdagi arxitektura sahifasi (`site/u
 - `bot_arena --respawn=N` kechikishni o‘zgartiradi, `0` uni o‘chiradi. Natijada `tempo.respawns` soni ham chiqadi (10 s da raundiga ~8 ta).
 - Test: `gameplay_smoke.check_capture_respawn`. Hamma testlar o‘tadi.
 
-**Ochiq savollar.**
-- Raundlar endi deyarli to‘liq 70 s davom etadi (66 s). 55% i vaqt tugaganda ochko bilan hal bo‘ladi.
+**Respawndan keyin qolgan muammolar.**
+- Raundlar deyarli to‘liq 70 s davom etardi (66 s), 55% i vaqt tugaganda ochko bilan hal bo‘lardi.
 - Raqibsiz yutishlar 7 dan 17 ga ko‘paydi.
-- Ikkalasi ham `ROUND_TIME`/`TARGET_SCORE` ni keyingi qadamda sozlashni talab qilishi mumkin.
+
+**2-qadam: raund uzunligi, ochko maqsadi va "sekin markaz"** (respawn 10 s; 1- va 2-to‘plam: 24 tadan har xil xarita, `measure.sh` `BASE=24`).
+
+| Variant | Wipe | O‘rtacha raund | Raqibsiz yutish | Tomonlar |
+|---|---|---|---|---|
+| 70 s / 30 | 23% | 66.1 s | 15 | 80–96 |
+| 60 s / 26 | 9% | 57.7 s | 16 | 92–73 |
+| 55 s / 24 | 5% | 52.2 s | 21 | 68–101 |
+| 55 s / 20 | 1% | 51.5 s | 35 | 91–86 |
+| 50 s / 20 | 4% | 47.4 s | 31 | 82–87 |
+| 60 s / 26 + sekin 0.5 | 7% | 57.7 s | 24 | 78–103 |
+| **60 s / 26 + sekin 0.25** | 7% | 58.6 s | **9** | 81–87 |
+| 60 s / 26, 2-to‘plam | 7% | 57.8 s | 19 | 71–91 |
+| **60 s / 26 + sekin 0.25, 2-to‘plam** | 9% | 59.0 s | **10** | 81–91 |
+| Yangi standart, kalitsiz | 7% | 58.7 s | 11 | 83–107 |
+
+Faqat raundni qisqartirish raqibsiz yutishlarni ko‘paytirardi: zonani birinchi egallagan jamoa raqib qaytguncha ochkoni yig‘ib olardi. Bir xil sozlamada ham tomonlar natijasi 86–89 dan 80–96 gacha tebranadi, ya‘ni bitta 24 matchlik o‘lchovda shovqin katta.
+
+**Bajarildi (foydalanuvchi "Standart qil" dedi).**
+- Markaz raundi 60 s (`ROUND_TIME`), g‘alaba uchun 26 ochko (`TARGET_SCORE`).
+- **Sekin markaz** (`LONELY_RATE` 0.25, `game.lonely_factor`). Zona ochko yig‘ish tezligi raqibning tirik o‘yinchilari ulushiga bog‘liq: 5 tasi ham tirik bo‘lsa to‘liq tezlik, hammasi yiqilib qaytishni kutayotgan bo‘lsa chorak tezlik.
+  - Raqiblarning ko‘pi (3 va undan ko‘pi) yiqilgan bo‘lsa, HUD markaz yozuviga "· SEKIN" qo‘shiladi.
+- Onlayn: raund uzunligi, maqsad va sekinlik koeffitsienti `s_match` orqali serverdan keladi. Protokol 7.
+- Sinov kalitlari: `bot_arena --round=N --target=N --lonely=X`.
+- Test: `gameplay_smoke.check_lonely_scoring`.
+
+**Ochiq savol.** Raundlarning ~80% i vaqt tugaganda ochko bilan hal bo‘ladi. Buni haqiqiy o‘yinda o‘ynab, his qilib ko‘rish kerak.

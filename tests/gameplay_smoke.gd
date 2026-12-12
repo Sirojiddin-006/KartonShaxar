@@ -50,6 +50,7 @@ func run() -> void:
 	check_armor_mechanics()
 	check_wipe_sweep()
 	check_capture_respawn()
+	check_lonely_scoring()
 	check_bot_profiles()
 	await create_timer(0.35).timeout
 	print("Gameplay smoke test failures: ", failures)
@@ -691,6 +692,30 @@ func check_capture_respawn() -> void:
 	game.set_running(false)
 	game.build_match(game.match_seed)
 	expect(game.respawn_queue.is_empty() and game.respawned.is_empty(), "A new match clears the comebacks")
+
+
+## The centre fills at full speed against a full team and at LONELY_RATE while every opponent is down.
+func check_lonely_scoring() -> void:
+	game.mode = game.Mode.CAPTURE
+	game.build_match(game.match_seed)
+	game.set_running(true)
+	expect(game.round_remaining == 60.0 and game.target_score == 26.0, "Capture rounds last 60 s for 26 points")
+	game.alive_counts = [5, 5]
+	expect(is_equal_approx(game.lonely_factor(0), 1.0), "Full rate against five standing opponents")
+	game.alive_counts = [5, 0]
+	expect(is_equal_approx(game.lonely_factor(0), game.LONELY_RATE), "LONELY_RATE while every opponent is down")
+	var bot = game.actors.filter(func(actor): return actor.team == 0 and actor != game.player)[0]
+	bot.position = Vector3(0, bot.position.y, 0)
+	for actor in game.actors:
+		if actor.team == 1:
+			actor.alive = false
+			game.knocked_out(actor)
+	game._physics_process(0.1)
+	var slow: float = game.capture_rate
+	expect(slow > 0.0 and is_equal_approx(slow, game.capture_rate_for(1, 0) * game.LONELY_RATE),
+		"The holder scores at the lonely rate while the opponents wait for their comeback")
+	game.set_running(false)
+	game.build_match(game.match_seed)
 
 
 func check_bot_profiles() -> void:
