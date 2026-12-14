@@ -585,3 +585,30 @@ Faqat raundni qisqartirish raqibsiz yutishlarni ko‘paytirardi: zonani birinchi
 - Test klienti `--fixed-fps 60` da real vaqtdan tez ishlamasligi uchun har kadrni real vaqtga moslaydi (server tezlikni real vaqt bo‘yicha o‘lchaydi).
 
 **Qamrovdan tashqari:** devor orqasini ko‘rish (snapshotlarni kesish), aimbot.
+
+## 6-bosqich: imzo, Windows yangilanishi va mayda ishlar (foydalanuvchi talabi, 2026-12-14)
+
+**Qarorlar.**
+- **Imzo:** B varianti. Hozircha imzolanmaydi: sertifikat pullik, o‘z-o‘zini imzolash esa SmartScreen’ga yordam bermaydi. Uning o‘rniga saytdagi ko‘rsatma yangilandi.
+- **Windows sinovi:** foydalanuvchi o‘zi Windows 11 da sinaydi. Serverga wine o‘rnatilmaydi.
+
+**Bajarildi.**
+- **`.exe` ikonkasi va versiyasi.** `export_presets.cfg` da `application/modify_resources=true`, versiya `0.17.0.0` (avval 0.11).
+  - Godot 4.7 buni rcedit’siz bajaradi. Tekshirildi: eksport qilingan `.exe` ichidagi 6 ta RT_ICON tasviri `tools/installer/icon.ico` bilan bir xil, VERSIONINFO da `0.17.0.0` va "Karton Shahar" yozilgan.
+- **Versiya tekshiruvi.** `tools/release.sh` endi to‘rt joyni solishtiradi: `game.VERSION`, `project.godot` `config/version`, `release.json` va Windows presetidagi `file_version`/`product_version` (`X.Y.0.0`). Biri boshqacha bo‘lsa, reliz boshlanmaydi.
+- **O‘rnatuvchi** (`windows.nsi`):
+  - o‘rnatish va o‘chirish `KartonShahar.exe.old` ni ham o‘chiradi (aks holda papka qolib ketardi);
+  - o‘chirish `%APPDATA%\Godot\app_userdata\Karton Shahar\update` ni ham o‘chiradi, sozlamalar esa qoladi.
+- **`-- --update-now`** (`updater.install_when_ready`): yuklab bo‘lingach, yangilanish o‘zi o‘rnatiladi, xuddi menyu qatori bosilgandek. Faqat sinov uchun.
+- **Sayt** (`site/index.html`):
+  - Windows kartochkasida brauzerning "Saqlash" (Keep) qadami qo‘shildi.
+  - "Windows noma’lum nashriyotchi deydi" savoli kengaytirildi: brauzer ogohlantirishi, SmartScreen, Smart App Control (unda chetlab o‘tish tugmasi yo‘q, shuning uchun /play taklif qilinadi), antivirus va PowerShell’dagi `Get-FileHash`.
+  - "Yangilanishni qanday olaman?" javobi o‘yin ichidagi avtomatik yangilanishga moslab yozildi.
+
+**Tekshiruv.**
+- Linux’da yangilanish zanjiri to‘liq sinaldi. Bu Windows bilan bir xil "nom almashtirish" yo‘li. Bosqichlar:
+  1. 0.17 build mahalliy `version.json` (0.99) ni o‘qidi, haqiqatan 0.99 deb yig‘ilgan zipni yukladi va SHA-256 ni tekshirdi.
+  2. Faylni almashtirdi (md5 yangi build bilan bir xil) va qayta ishga tushdi.
+  3. Yangi jarayon `.old` ni o‘chirdi, yangilanishni qayta taklif qilmadi va `update` papkasini tozaladi.
+- `makensis` o‘rnatuvchini xatosiz yig‘di.
+- Windows’ning o‘zidagi sinov qadamlari `reports/windows_sinov.md` da. Sinov to‘plami: `build/windows_sinov.zip`.

@@ -3,8 +3,9 @@
 # with --deploy, publishes the site and restarts the game server on this machine.
 #   tools/release.sh            # build into build/dist
 #   tools/release.sh --deploy   # build, then copy to /opt/karton and restart karton-server
-# Before a release: bump VERSION in scripts/game.gd, config/version in project.godot and
-# tools/installer/release.json (and Net.PROTOCOL if the network messages changed).
+# Before a release: bump VERSION in scripts/game.gd, config/version in project.godot,
+# tools/installer/release.json and the Windows preset's file_version/product_version ("X.Y.0.0") in
+# export_presets.cfg (and Net.PROTOCOL if the network messages changed). The script stops if they differ.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-$HOME/godot/godot}"
@@ -13,6 +14,14 @@ SERVER_DIR="${SERVER_DIR:-/opt/karton/server}"
 VERSION=$(grep -oP 'const VERSION := "\K[^"]+' scripts/game.gd)
 NOTES_VERSION=$(python3 -c 'import json;print(json.load(open("tools/installer/release.json"))["version"])')
 [ "$VERSION" = "$NOTES_VERSION" ] || { echo "scripts/game.gd VERSION $VERSION != release.json $NOTES_VERSION"; exit 1; }
+PROJECT_VERSION=$(grep -oP '^config/version="\K[^"]+' project.godot)
+[ "$VERSION" = "$PROJECT_VERSION" ] || { echo "scripts/game.gd VERSION $VERSION != project.godot $PROJECT_VERSION"; exit 1; }
+# Windows file properties: four numbers (0.17 -> 0.17.0.0).
+WIN_VERSION=$(python3 -c 'import sys;p=sys.argv[1].split(".");print(".".join((p+["0"]*4)[:4]))' "$VERSION")
+for key in file_version product_version; do
+	grep -q "^application/$key=\"$WIN_VERSION\"" export_presets.cfg \
+		|| { echo "export_presets.cfg application/$key is not \"$WIN_VERSION\""; exit 1; }
+done
 DIST=build/dist
 rm -rf build/windows build/linux build/macos build/web "$DIST"
 mkdir -p build/windows build/linux build/macos build/web "$DIST"

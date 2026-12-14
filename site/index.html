@@ -111,7 +111,8 @@
 			<p class="file mono" data-file>—</p>
 			<ol>
 				<li>Faylni ishga tushiring.</li>
-				<li>SmartScreen chiqsa: <b>Batafsil</b> → <b>Baribir ishga tushirish</b>.</li>
+				<li>Brauzer “ko‘p yuklanmaydigan fayl” desa: <b>Saqlash</b> (Keep).</li>
+				<li>SmartScreen chiqsa: <b>Batafsil</b> (More info) → <b>Baribir ishga tushirish</b> (Run anyway).</li>
 				<li>Ish stolidagi “Karton shahar” yorlig‘ini oching.</li>
 			</ol>
 			<a class="alt mono" data-alt href="#">portativ .zip</a>
@@ -214,14 +215,21 @@
 		<details class="label-card"><summary>Kompyuterim tortadimi?</summary>
 			<p>O‘yin OpenGL 3.3 bilan ishlaydi va 2–3 GB xotirali noutbuklarni ham hisobga olib qurilgan. Standart “Yengil” grafika profili soyalarni o‘chiradi va 3D tasvirni kichikroq aniqlikda chizadi. <b>F3</b> bilan to‘liq profilga o‘tasiz.</p></details>
 		<details class="label-card"><summary>Windows “noma’lum nashriyotchi” deydi</summary>
-			<p>O‘rnatuvchi hali raqamli imzolanmagan. <b>Batafsil</b> (More info) → <b>Baribir ishga tushirish</b> (Run anyway) ni bosing. Faylning SHA-256 yig‘indisini <a href="version.json">version.json</a> bilan solishtirishingiz mumkin.</p></details>
+			<p>O‘yin hali raqamli imzolanmagan: imzo pullik sertifikat talab qiladi. Shuning uchun Windows uni “noma’lum nashriyotchi” deb ko‘rsatadi. Fayl xavfsiz ekanini tekshirish uchun uning SHA-256 yig‘indisini <a href="version.json">version.json</a> bilan solishtiring (PowerShell: <code>Get-FileHash .\KartonShahar-…-windows-setup.exe</code>).</p>
+			<ol>
+				<li><b>Brauzer</b> (Edge, Chrome) yuklashda “bu fayl ko‘p yuklanmaydi” desa: yuklamalar ro‘yxatida <b>…</b> → <b>Saqlash</b> (Keep) → <b>Baribir saqlash</b> (Keep anyway).</li>
+				<li><b>SmartScreen</b> (“Windows kompyuteringizni himoya qildi”): <b>Batafsil</b> (More info) → <b>Baribir ishga tushirish</b> (Run anyway).</li>
+				<li><b>Smart App Control</b> (Windows 11) ilovani butunlay bloklasa, uni chetlab o‘tish tugmasi yo‘q. O‘rniga o‘yinni brauzerda o‘ynang: <a href="play/">/play</a>. Smart App Control’ni o‘chirishni tavsiya qilmaymiz: u kompyuteringizni himoya qiladi.</li>
+				<li><b>Antivirus</b> faylni karantinga olsa, uni karantindan tiklang va yig‘indini yana bir bor tekshiring.</li>
+			</ol>
+			<p>Bu ogohlantirishlar faqat birinchi o‘rnatishda chiqadi: o‘yin ichidagi yangilanish ularsiz o‘rnatiladi.</p></details>
 		<details class="label-card"><summary>macOS “ilova shikastlangan” yoki “ochib bo‘lmaydi” deydi</summary>
 			<p>Ilova Apple’da notarizatsiyadan o‘tmagan. Ilova ustida o‘ng tugma → <b>Open</b> ni bosing. macOS 15 (Sequoia) da bir marta ochib ko‘ring, keyin <b>System Settings → Privacy &amp; Security</b> pastidagi <b>Open Anyway</b> tugmasini bosing. Bu ham yordam bermasa, Terminal’da shu buyruqni bajaring:</p>
 			<pre>xattr -dr com.apple.quarantine "/Applications/Karton Shahar.app"</pre></details>
 		<details class="label-card"><summary>Linux’da ishga tushmayapti</summary>
 			<p><code>.deb</code> ikki marta bosilganda ochilmasa, ustiga o‘ng tugma bilan bosib “Dasturiy ta’minotni o‘rnatish bilan ochish” (Software Install / App Center) ni tanlang yoki terminalda <code>sudo apt install ./KartonShahar-…deb</code> ni yozing. Arxiv versiyasida faylga ruxsat bering: <code>chmod +x KartonShahar.x86_64</code>. Video drayver OpenGL 3.3 ni qo‘llashi kerak (<code>glxinfo | grep "OpenGL version"</code>).</p></details>
 		<details class="label-card"><summary>Yangilanishni qanday olaman?</summary>
-			<p>Yangi versiya chiqsa, bosh menyuda “Yangi versiya · yuklab olish” qatori paydo bo‘ladi. U sizni shu saytdagi faylga olib boradi. Eski versiya serverga ulana olmasa, yangisini o‘rnating. Sozlamalaringiz saqlanib qoladi.</p></details>
+			<p>Yangi versiya chiqsa, o‘yin uni fonda o‘zi yuklab oladi va bosh menyuda yangilanish qatori paydo bo‘ladi. Uni bossangiz, o‘yin yopiladi, yangi versiya o‘rnatiladi va o‘yin qayta ochiladi (Windows va Linux; Linux <code>.deb</code> da parol so‘raladi). macOS’da qator shu saytdagi faylni ochadi. Eski versiya serverga ulana olmasa, yangisini o‘rnating. Sozlamalaringiz saqlanib qoladi.</p></details>
 		<details class="label-card"><summary>O‘zim server ochsam bo‘ladimi?</summary>
 			<p>Ha. Linux versiyasini <code>./KartonShahar.x86_64 --headless -- --server --port=7777 --bind=0.0.0.0</code> bilan ishga tushiring. Do‘stlaringiz Sozlamalar → Onlayn sahifasida <code>ws://sizning-ip:7777</code> manzilini yozadi.</p></details>
 	</div>

@@ -33,6 +33,8 @@ Section "Karton shahar"
   SetOutPath "$INSTDIR"
   ; An update replaces the game; settings live in %APPDATA%\Godot and stay.
   File "/oname=KartonShahar.exe" "${SOURCE}"
+  ; Left by the in-game updater (scripts/updater.gd) when the old game could not delete it yet.
+  Delete "$INSTDIR\KartonShahar.exe.old"
   File "icon.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateDirectory "$SMPROGRAMS\Karton Shahar"
@@ -51,6 +53,7 @@ SectionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\KartonShahar.exe"
+  Delete "$INSTDIR\KartonShahar.exe.old"
   Delete "$INSTDIR\icon.ico"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
@@ -60,4 +63,6 @@ Section "Uninstall"
   Delete "$DESKTOP\Karton shahar.lnk"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   DeleteRegKey HKCU "Software\KartonShahar"
+  ; Downloaded updates go; settings and the profile picture (same folder) stay.
+  RMDir /r "$APPDATA\Godot\app_userdata\Karton Shahar\update"
 SectionEnd

@@ -9,6 +9,9 @@
 >   - devor orqasini ko‘rish (snapshotlarni ko‘rinish bo‘yicha kesish);
 >   - aimbot;
 >   - haqiqiy IP bo‘yicha ulanish chegarasi: nginx `limit_conn`, server o‘zgarishi, alohida rozilik kerak.
+> - 6-bosqich (2026-12-14): `.exe` ikonkasi va versiyasi, `release.sh` versiya tekshiruvi, o‘chirish dasturidagi `.old`, saytdagi imzosiz o‘rnatish ko‘rsatmasi.
+>   - Ochiq: foydalanuvchining Windows 11 dagi sinovi (`reports/windows_sinov.md`).
+>   - Ochiq: raqamli imzo. Qaror: hozircha yo‘q, sertifikat pullik.
 > - Do‘kon: personajni sichqoncha bilan aylantirish, qurolni ko‘zdan kechirish animatsiyasi.
 > - Web versiya: shablonlarni o‘rnatish, shriftlarni o‘yinga qo‘shish, sinov (`OYIN_REJASI.md`, "Web versiya").
 > - Foydalanuvchi playtesti haqiqiy GPU da hali o‘tkazilmagan. Bot tarmog‘i uchun tungi o‘qitish rejada.

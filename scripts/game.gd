@@ -269,6 +269,7 @@ func _ready() -> void:
 			lan.start_server_side(args)
 	else:
 		# `-- --update-site=http://...`: another version.json source (testing a release).
+		updater.install_when_ready = args.has("update-now")
 		updater.check(str(args.get("update-site", net.site_url)))
 		if args.has("net-lag"):
 			# `-- --net-lag=150`: test a bad connection; requests leave 150 ms late (state ±1/3 jitter).

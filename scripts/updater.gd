@@ -32,6 +32,9 @@ var download_path := ""
 var ready_path := ""
 var request: HTTPRequest
 var error := ""
+## `-- --update-now` (testing the updater on a real install): install as soon as the download is ready,
+## as if the player picked the menu row.
+var install_when_ready := false
 
 
 func check(site: String) -> void:
@@ -133,6 +136,9 @@ func finish_download() -> void:
 	else:
 		ready_path = download_path
 	state = State.READY
+	if install_when_ready:
+		print("Yangilanish tayyor, o‘rnatilmoqda: ", version)
+		activate()
 	game.notify("Yangi versiya %s yuklandi. Bosh menyuda o‘rnating." % version, 4.0)
 
 
