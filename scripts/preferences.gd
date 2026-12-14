@@ -20,6 +20,7 @@ const CONTROLS := {
 	"video_profile": ["Grafika profilini almashtirish", KEY_F3],
 	"game_mode": ["O‘yin rejimi", KEY_F4],
 	"fps_counter": ["FPS ko‘rsatkichi", KEY_F6],
+	"aa_toggle": ["Qirralarni silliqlash (AA)", KEY_F7],
 	"shop_one": ["Tanlov 1", KEY_1], "shop_two": ["Tanlov 2", KEY_2],
 	"shop_three": ["Tanlov 3", KEY_3], "shop_four": ["Tanlov 4", KEY_4],
 	"shop_five": ["Tanlov 5", KEY_5], "shop_six": ["Ustaxona · Pistoletlar", KEY_6],
@@ -30,7 +31,7 @@ const CONTROLS := {
 }
 const CHOICES := {
 	"scale": ["3D tasvir aniqligi", {50: "50%", 60: "60%", 75: "75%", 85: "85%", 100: "100%"}],
-	"msaa": ["Qirralarni silliqlash", {0: "O‘chiq", 1: "2× MSAA", 2: "4× MSAA", 3: "8× MSAA"}],
+	"msaa": ["Qirralarni silliqlash (F7)", {0: "O‘chiq", 1: "2× MSAA", 2: "4× MSAA", 3: "8× MSAA"}],
 	"shadows": ["Dinamik soyalar", {0: "O‘chiq", 1: "Yaqin", 2: "Uzoq"}],
 	"texture": ["Karton teksturasi", {0: "Tekis", 1: "Oddiy", 2: "Batafsil"}],
 	"fog": ["Masofadagi tuman", {0: "O‘chiq", 1: "Yoqiq"}],
@@ -104,11 +105,18 @@ var touch_layout := {}
 var touch_opacity := 55
 ## TOUCH_DEFAULTS version this config has seen (0: never applied).
 var touch_profile := 0
+## Anti-aliasing the player picked (F7 or the Grafika row): the presets then keep it, and F7 turns
+## `aa_level` back on. Until then each preset brings its own `msaa`.
+var aa_chosen := false
+var aa_level := 1
 
 
 func load_config(config: ConfigFile) -> void:
 	video = DISPLAY_DEFAULTS.duplicate()
+	aa_chosen = false
 	apply_preset(bool(config.get_value("video", "low_graphics", true)))
+	aa_chosen = bool(config.get_value("video", "aa_chosen", false))
+	aa_level = clampi(int(config.get_value("video", "aa_level", 1)), 1, 3)
 	var outdated: bool = int(config.get_value("video", "profile_version", 1)) < PROFILE_VERSION
 	for key in CHOICES:
 		if outdated and PROFILE_RESETS.has(key):
@@ -166,6 +174,8 @@ func store_config(config: ConfigFile) -> void:
 	for key in video:
 		config.set_value("video", key, video[key])
 	config.set_value("video", "profile_version", PROFILE_VERSION)
+	config.set_value("video", "aa_chosen", aa_chosen)
+	config.set_value("video", "aa_level", aa_level)
 	for key in crosshair:
 		config.set_value("crosshair", key, crosshair[key])
 	for key in audio:
@@ -182,9 +192,26 @@ func store_config(config: ConfigFile) -> void:
 
 
 func apply_preset(low: bool) -> void:
+	var kept: int = video.get("msaa", 0)
 	video.merge(LOW if low else FULL, true)
+	if aa_chosen:
+		video["msaa"] = kept
 
 
+## The player sets anti-aliasing to `level` (0 = off); the presets keep it from now on.
+func set_aa(level: int) -> void:
+	video["msaa"] = level
+	aa_chosen = true
+	if level > 0:
+		aa_level = level
+
+
+## F7: anti-aliasing off, or back to the last level the player used (2× MSAA at first).
+func toggle_aa() -> void:
+	set_aa(0 if video["msaa"] > 0 else aa_level)
+
+
+## Preset name ignoring anti-aliasing, which the player toggles on its own (F7).
 func profile_name() -> String:
 	if matches_preset(LOW):
 		return "Yengil"
@@ -193,8 +220,20 @@ func profile_name() -> String:
 	return "Maxsus"
 
 
+## What the menus show: the preset and, where it differs from the preset's default, the AA state.
+func profile_label() -> String:
+	var name := profile_name()
+	if name == "Yengil" and video["msaa"] > 0:
+		return name + " · AA"
+	if name == "To‘liq" and video["msaa"] == 0:
+		return name + " · AA o‘chiq"
+	return name
+
+
 func matches_preset(preset: Dictionary) -> bool:
 	for key in preset:
+		if key == "msaa":
+			continue
 		if video[key] != preset[key]:
 			return false
 	return true

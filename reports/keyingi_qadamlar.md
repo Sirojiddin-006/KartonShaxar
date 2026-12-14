@@ -3,7 +3,8 @@
 > **Holat (2026-12-07).** Bajarilganlar `OYIN_REJASI.md` oxiridagi bo‘limlarda: optimizatsiya (54 → ~45 ms, llvmpipe), 100% qog‘oz interfeys, qo‘lyozma shrift, daftar menyu, yirtilgan parcha bildirishnomalar, sozlamalardagi qog‘oz tugmalar, slayderlar va UI masshtabi, ruchka ikonkalari (20 buyum, kill feed belgilari, jeton), CS uslubidagi do‘kon (o‘ngda 3D personaj, ikki bosqichli raqamli xarid). Hamma testlar o‘tadi.
 >
 > **Ochiq ishlar:**
-> - Foydalanuvchi qarori kerak: Yengil rejimdagi zinapoya qirralar (FXAA kadrga og‘irlik qo‘shadi), "Zichlash" himoya strategiyasi, Markaz rejimini otishma hal qilishi (o‘rta yo‘lakka pana yoki qisqaroq raund), buklashni pullik qilish va boshqa eski takliflar (pastda).
+> - Foydalanuvchi qarori kerak: "Zichlash" himoya strategiyasi, Markaz rejimini otishma hal qilishi (o‘rta yo‘lakka pana yoki qisqaroq raund), buklashni pullik qilish va boshqa eski takliflar (pastda).
+> - ~~Yengil rejimdagi zinapoya qirralar~~: 2026-12-14 da F7 tugmasi bilan MSAA yoqish/o‘chirish qo‘shildi (`OYIN_REJASI.md`, "3-bosqich").
 > - Do‘kon: personajni sichqoncha bilan aylantirish, qurolni ko‘zdan kechirish animatsiyasi.
 > - Web versiya: shablonlarni o‘rnatish, shriftlarni o‘yinga qo‘shish, sinov (`OYIN_REJASI.md`, "Web versiya").
 > - Foydalanuvchi playtesti haqiqiy GPU da hali o‘tkazilmagan. Bot tarmog‘i uchun tungi o‘qitish rejada.

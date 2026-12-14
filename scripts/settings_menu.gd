@@ -485,7 +485,7 @@ func refresh_bindings() -> void:
 
 
 func refresh_video() -> void:
-	var profile := ["Yengil", "To‘liq"].find(game.video_label())
+	var profile := ["Yengil", "To‘liq"].find(game.preferences.profile_name())
 	for index in range(profile_buttons.size()):
 		profile_buttons[index].set_pressed_no_signal(index == profile)
 	profile_custom.visible = profile < 0
@@ -553,7 +553,10 @@ func change_crosshair(index: int, key: String, option: OptionButton) -> void:
 
 
 func change_video(index: int, key: String, option: OptionButton) -> void:
-	game.preferences.video[key] = option.get_item_id(index)
+	if key == "msaa":
+		game.preferences.set_aa(option.get_item_id(index))
+	else:
+		game.preferences.video[key] = option.get_item_id(index)
 	apply_video()
 
 

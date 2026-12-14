@@ -515,13 +515,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_mode()
 		return
 	if event.is_action_pressed("video_profile"):
-		preferences.apply_preset(video_label() != "Yengil")
+		preferences.apply_preset(preferences.profile_name() != "Yengil")
 		apply_video_profile()
 		notify("Grafika · " + video_label(), 1.4)
 		save_preferences()
 		return
 	if event.is_action_pressed("fps_counter"):
 		cycle_fps_counter()
+		return
+	if event.is_action_pressed("aa_toggle"):
+		toggle_aa()
 		return
 	if event.is_action_pressed("tactical_map"):
 		show_tactical_map = not show_tactical_map
@@ -601,13 +604,16 @@ func handle_online_input(event: InputEvent) -> void:
 		show_tactical_map = not show_tactical_map
 		return
 	if event.is_action_pressed("video_profile"):
-		preferences.apply_preset(video_label() != "Yengil")
+		preferences.apply_preset(preferences.profile_name() != "Yengil")
 		apply_video_profile()
 		notify("Grafika · " + video_label(), 1.4)
 		save_preferences()
 		return
 	if event.is_action_pressed("fps_counter"):
 		cycle_fps_counter()
+		return
+	if event.is_action_pressed("aa_toggle"):
+		toggle_aa()
 		return
 	if event.is_action_pressed("workshop"):
 		if can_open_workshop():
@@ -676,7 +682,7 @@ func apply_audio() -> void:
 
 
 func video_label() -> String:
-	return preferences.profile_name()
+	return preferences.profile_label()
 
 
 func save_preferences() -> Error:
@@ -1379,7 +1385,7 @@ func activate_menu(id: String) -> void:
 			bot_level = (bot_level + 1) % BotBrain.NAMES.size()
 			save_preferences()
 		"video":
-			preferences.apply_preset(video_label() != "Yengil")
+			preferences.apply_preset(preferences.profile_name() != "Yengil")
 			apply_video_profile()
 			save_preferences()
 		"main":
@@ -1392,6 +1398,17 @@ func activate_menu(id: String) -> void:
 
 
 ## F6: FPS counter off → FPS → FPS with frame times (Grafika → "FPS ko‘rsatish").
+## F7: anti-aliasing (MSAA) on/off in any preset.
+func toggle_aa() -> void:
+	preferences.toggle_aa()
+	apply_video_profile()
+	var options: Dictionary = Preferences.CHOICES["msaa"][1]
+	notify("Qirralarni silliqlash · " + options[preferences.video["msaa"]], 1.4)
+	save_preferences()
+	if settings_open:
+		settings_menu.refresh_video()
+
+
 func cycle_fps_counter() -> void:
 	var options: Dictionary = Preferences.CHOICES["show_fps"][1]
 	video_choice_step("show_fps", options)

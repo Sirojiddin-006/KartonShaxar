@@ -257,6 +257,12 @@ func check_throwables() -> void:
 	expect(game.throwables.is_empty() and game.workshop.utilities.is_empty(), "New matches clear active and carried utility")
 
 
+## F7 without game.toggle_aa(), which would save into the real user://preferences.cfg.
+func aa_toggle() -> void:
+	game.preferences.toggle_aa()
+	game.apply_video_profile()
+
+
 func check_preferences() -> void:
 	var config := ConfigFile.new()
 	game.preferences.store_config(config)
@@ -274,6 +280,26 @@ func check_preferences() -> void:
 	game.apply_video_profile()
 	expect(game.video_label() == "Maxsus" and is_equal_approx(root.scaling_3d_scale, 0.60)
 		and not game.arena.environment.fog_enabled, "Custom graphics apply to the viewport and arena")
+	# F7 anti-aliasing: on and off in the light preset without leaving it; presets keep the choice.
+	game.preferences.apply_preset(true)
+	expect(game.preferences.video["msaa"] == 0 and game.video_label() == "Yengil", "The light preset starts without AA")
+	aa_toggle()
+	expect(game.preferences.video["msaa"] == 1 and root.msaa_3d == Viewport.MSAA_2X and game.video_label() == "Yengil · AA",
+		"F7 turns 2x MSAA on and the preset stays Yengil")
+	game.preferences.apply_preset(false)
+	game.preferences.apply_preset(true)
+	expect(game.preferences.video["msaa"] == 1, "Switching presets keeps the chosen AA")
+	game.preferences.set_aa(2)
+	aa_toggle()
+	expect(game.preferences.video["msaa"] == 0 and root.msaa_3d == Viewport.MSAA_DISABLED, "F7 turns AA off")
+	aa_toggle()
+	expect(game.preferences.video["msaa"] == 2, "F7 brings back the last AA level")
+	var with_aa := ConfigFile.new()
+	game.preferences.store_config(with_aa)
+	game.preferences.load_config(legacy)
+	expect(not game.preferences.aa_chosen and game.preferences.video["msaa"] == 1, "Old configs keep the preset's AA")
+	game.preferences.load_config(with_aa)
+	expect(game.preferences.aa_chosen and game.preferences.video["msaa"] == 2, "The AA choice is saved")
 	# Mouse: sensitivity and invert-Y are saved and change how far the view turns.
 	var player = game.player
 	player.alive = true

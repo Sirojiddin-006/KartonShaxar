@@ -527,3 +527,21 @@ Faqat raundni qisqartirish raqibsiz yutishlarni ko‘paytirardi: zonani birinchi
 **Qolganlar.**
 - Bir holatda bot panelga 3.4 m da to‘xtaydi, buklash chegarasi esa aynan 3.4 m: yo‘l nuqtasi panelning o‘zidan 3.0 m da, botni nuqtaga 0.67 m aniqlik bilan yetgan deb hisoblaydi. Chegarani ~3.8 m qilish mumkin.
 - 278165 xaritasidagi ko‘prik yonida yana ikki qotish bor, alohida tekshirish kerak.
+
+## 3-bosqich: Yengil rejimda qirralarni silliqlash (AA) tugmasi (foydalanuvchi talabi, 2026-12-14)
+
+**Talab.** Yengil (LOW) profilda zinapoyasimon qirralarni yo‘qotish uchun anti-aliasing (AA) yoqish/o‘chirish tugmasi.
+
+**Avvalgi holat.** Grafika sahifasida "Qirralarni silliqlash" (MSAA) qatori bor edi, lekin uni yoqsangiz profil "Maxsus" bo‘lib qolardi, F3 esa tanlovni o‘chirib yuborardi.
+
+**Bajarildi.**
+- **F7** (`aa_toggle`, Boshqaruv sahifasida boshqa tugmaga almashtiriladi) AA ni O‘chiq ↔ oxirgi tanlangan daraja (birinchi marta 2× MSAA) o‘rtasida almashtiradi. Ekranda "Qirralarni silliqlash · 2× MSAA" / "· O‘chiq" yoziladi.
+- AA profildan alohida: Yengil + AA "Yengil · AA" deb ko‘rsatiladi, F3 va Grafika profili tugmalari tanlangan AA ni saqlaydi (`preferences.aa_chosen`, `aa_level`, `set_aa`, `toggle_aa`, `profile_label`).
+  - Hali AA tanlamagan o‘yinchida presetlar avvalgidek ishlaydi: Yengil — o‘chiq, To‘liq — 2×.
+- Grafika sahifasidagi qator nomi "Qirralarni silliqlash (F7)".
+- FXAA compatibility rendererda yo‘q, shuning uchun AA = MSAA. Standart o‘chiqligicha qoldi.
+- Test: `gameplay_smoke.check_preferences` (F7, profil nomi, F3 dan keyin saqlanishi, eski konfiglar). Test `game.toggle_aa()` ni emas, `preferences.toggle_aa()` ni chaqiradi, chunki birinchisi haqiqiy `user://preferences.cfg` ga yozadi.
+
+**Tekshiruv.**
+- 75% 3D aniqlikda ham MSAA ishlaydi: o‘chiq va 2× kadrlar farqi faqat geometriya qirralarida (skrinshot farq xaritasi). Serverdagi llvmpipe 2× va 4× ni bir xil chizadi (ehtimol faqat 4× ni qo‘llaydi).
+- Tezlik (`perf_probe --preset=low`, llvmpipe, protsessorda rendering): o‘chiq 44.6 ms (p90 49.2), 2× MSAA 117.1 ms (p90 138.2). Haqiqiy GPU’da MSAA ancha arzon, lekin kuchsiz kompyuter va telefonda sezilishi mumkin. Shuning uchun standart o‘chiq.
