@@ -55,6 +55,9 @@ var route := PackedVector3Array()
 var route_index := 0
 var route_revision := -1
 var stalled_for := 0.0
+## Counts the times the game placed this actor itself (round start, comeback): the online server's
+## movement check (net_guard.gd) restarts from the new place.
+var placed := 0
 var last_route_position := Vector3.ZERO
 var goal_id := -1
 var route_goal := -2
@@ -253,6 +256,7 @@ func reset_equipment() -> void:
 
 func reset_at_base() -> void:
 	position = game.arena.spawn_point(team, slot)
+	placed += 1
 	rotation.y = PI if team == 0 else 0.0
 	pitch = 0.0
 	set_crouching(false)

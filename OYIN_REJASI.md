@@ -545,3 +545,43 @@ Faqat raundni qisqartirish raqibsiz yutishlarni ko‘paytirardi: zonani birinchi
 **Tekshiruv.**
 - 75% 3D aniqlikda ham MSAA ishlaydi: o‘chiq va 2× kadrlar farqi faqat geometriya qirralarida (skrinshot farq xaritasi). Serverdagi llvmpipe 2× va 4× ni bir xil chizadi (ehtimol faqat 4× ni qo‘llaydi).
 - Tezlik (`perf_probe --preset=low`, llvmpipe, protsessorda rendering): o‘chiq 44.6 ms (p90 49.2), 2× MSAA 117.1 ms (p90 138.2). Haqiqiy GPU’da MSAA ancha arzon, lekin kuchsiz kompyuter va telefonda sezilishi mumkin. Shuning uchun standart o‘chiq.
+
+## 4-bosqich: onlayn himoya (foydalanuvchi talabi, 2026-12-14)
+
+**Talab.** Server klient yuborgan ma’lumotga ko‘r-ko‘rona ishonmasin: teleport, devordan o‘tish, cheksiz o‘q, tez otish va so‘rov bilan bosish (flood) to‘xtatilsin. ~150 ms kechikishdagi halol o‘yinchi esa orqaga tortilmasin.
+
+**Avvalgi holat.** Klient o‘z o‘rnini, tezligini va o‘q sonini `c_state` da yuborar, server ularni tekshirmasdan qabul qilardi. Otish tezligi ×0.6 bo‘shliq bilan tekshirilardi, ulanishlar va so‘rovlar soni cheklanmagan edi.
+
+**Bajarildi** (`scripts/net_guard.gd`, `net.guard`; `Net.PROTOCOL` 8).
+- **Harakat.** Server o‘yinchining oxirgi qabul qilingan o‘rnini saqlaydi.
+  - Tezlik byudjeti: 9.6 m/s, uzilishdan keyin 2 soniyagacha yig‘iladi, ustiga +2 m bo‘shliq. Granata yoki zarba itarsa, byudjet ko‘payadi.
+  - Devor tekshiruvi: tana o‘qi bo‘ylab nur (1-qatlam). Qisqa qadam (< 1.5 m) burchakni kesib o‘tsa, L shaklidagi ikki yo‘ldan biri ochiq bo‘lsa yetarli.
+  - Uchish: polsiz holda 1.7 m dan baland yoki 2.2 s dan uzoq havoda bo‘lish.
+  - Rad etilgan o‘rinda server o‘yinchini oxirgi to‘g‘ri joyga qaytaradi (`s_place`). Keyingi 0.8 s ichida yo‘lda kelayotgan eski paketlar jimgina tashlanadi.
+  - Server o‘yinchini o‘zi joylashtirganda (`reset_at_base`, `actor.placed`), tekshiruv yangi joydan boshlanadi.
+- **O‘q serverda.** Magazin va zaxira serverniki (`actor.magazines`), klient yuborgan son qabul qilinmaydi.
+  - Qayta o‘qlashni klient boshlaydi (`c_state` da `reload_in`), server o‘z taymerini qo‘yadi (qurol vaqtining 80%).
+  - Bo‘sh magazindan yoki qayta o‘qlash paytidagi otish rad etiladi, klientga serverning soni yuboriladi (`s_loadout`).
+- **Otish tezligi.** Har qurol uchun 3 ta o‘q zaxirasi bo‘lgan "chelak" (`1 / interval` tezlikda to‘ladi). Pichoq alohida, 0.28 s.
+- **Ulanishlar va so‘rovlar.**
+  - Salomlashmagan ulanishlar 16 tadan oshmaydi.
+  - Ishonchli so‘rovlar (otish, xarid, `zc_ping` va boshqalar): 30/s, birdaniga 60 tagacha.
+  - Holat paketlari: 75/s, 150 tagacha.
+  - Oshib ketsa, ulanish uziladi.
+- **Shubha ballari.** Har rad etilgan da’vo ball qo‘shadi (harakat 1, bo‘sh magazin 1, tez otish 0.5). Ball har 6 s da 1 tadan kamayadi.
+  - 8 ga yetsa, o‘yinchi chiqariladi: "Server sizni chiqarib yubordi: noto‘g‘ri o‘yin ma’lumotlari (sabab)".
+  - Server logiga nom, IP va sabab yoziladi ("Shubhali: …", "Chiqarib yuborildi: …").
+  - Bitta xato faqat o‘yinchini orqaga qaytaradi.
+- **Kechikish sinovi.** `-- --net-lag=150` klientning so‘rovlarini 150 ms (holat paketlarini ±50 ms) kechiktiradi. Paketlar tartibi saqlanadi, chunki WebSocket TCP ustida ishlaydi.
+
+**Bir IP dan 3 ta ulanish chegarasi qilinmadi.** Server nginx/Cloudflare ortida, shuning uchun hamma ulanish 127.0.0.1 dan keladi. Bunday chegara hamma o‘yinchini birga bloklab qo‘yadi. Uning o‘rniga salomlashmagan ulanishlar soni cheklandi. Haqiqiy IP bo‘yicha chegarani nginx da `limit_conn` bilan qo‘yish mumkin (server o‘zgarishi, alohida rozilik kerak).
+
+**Testlar** (`tests/net_smoke.gd`, haqiqiy server jarayoni bilan):
+- `check_honest_lag`: 150 ms ± 50 ms kechikish, 10 s yugurish (sprint), sakrash, 14 marta burilish va 1 soniyalik uzilish. Natija: 0 ta tuzatish, ulanish uzilmadi (4 ta ketma-ket ishga tushirishda ham).
+- `check_impossible_moves`: 40 m teleport va devor orqasidagi joyga sakrash — ikkalasi rad etildi, o‘yinchi qaytarildi.
+- `check_empty_magazine`: magazindan ortiq otish rad etildi, klientning soni 0 ga tenglashtirildi, o‘yinchi chiqarilmadi.
+- `check_pending_cap`: 20 ta jim ulanishdan kamida 4 tasi rad etildi.
+- `check_flood`: 200 ta so‘rov yuborgan klient uzildi.
+- Test klienti `--fixed-fps 60` da real vaqtdan tez ishlamasligi uchun har kadrni real vaqtga moslaydi (server tezlikni real vaqt bo‘yicha o‘lchaydi).
+
+**Qamrovdan tashqari:** devor orqasini ko‘rish (snapshotlarni kesish), aimbot.

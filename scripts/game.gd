@@ -270,6 +270,10 @@ func _ready() -> void:
 	else:
 		# `-- --update-site=http://...`: another version.json source (testing a release).
 		updater.check(str(args.get("update-site", net.site_url)))
+		if args.has("net-lag"):
+			# `-- --net-lag=150`: test a bad connection; requests leave 150 ms late (state ±1/3 jitter).
+			net.lag_ms = float(args["net-lag"])
+			net.lag_jitter_ms = net.lag_ms / 3.0
 		if args.has("join"):
 			# `-- --join=wss://domen/ws`: straight into a server (testing, shortcuts).
 			net.join(str(args["join"]), preferences.online["name"])

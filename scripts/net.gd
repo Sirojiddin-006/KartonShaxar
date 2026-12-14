@@ -13,9 +13,10 @@ extends Node
 const Workshop := preload("res://scripts/workshop.gd")
 const Throwable := preload("res://scripts/throwable.gd")
 const CoreMode := preload("res://scripts/core_mode.gd")
+const NetGuard := preload("res://scripts/net_guard.gd")
 
 ## Bump when any RPC below changes; the server refuses clients with another number.
-const PROTOCOL := 7
+const PROTOCOL := 8
 const DEFAULT_PORT := 7777
 const CONFIG_PATH := "res://data/online.json"
 const SNAPSHOT_RATE := 20.0
@@ -56,7 +57,7 @@ var status := ""
 var status_error := false
 
 # ---- server -------------------------------------------------------------------------------
-## peer id -> {actor, name, team, slot, last_fire, joined}
+## peer id -> {actor, name, team, slot, joined, account}
 var humans: Dictionary = {}
 ## peer id -> seconds left to say hello
 var greeting: Dictionary = {}
@@ -77,6 +78,8 @@ var snapshot_rate := SNAPSHOT_RATE
 var client_send_rate := SEND_RATE
 ## peer id -> true while its token is being checked.
 var checking: Dictionary = {}
+## Server: checks on what clients claim (movement, ammo, rates); see net_guard.gd.
+var guard := NetGuard.new(self)
 var next_pickup_id := 1
 ## pickup id -> node, as last told to the clients
 var shared_pickups: Dictionary = {}
@@ -168,6 +171,10 @@ func start_server(port: int, bind_address: String, status_file: String) -> Error
 
 func _on_peer_connected(id: int) -> void:
 	if role == Role.SERVER:
+		if not guard.admit_connection():
+			print("Ulanish rad etildi: salomlashmagan ulanishlar juda ko‘p")
+			peer.disconnect_peer(id)
+			return
 		greeting[id] = HELLO_TIMEOUT
 		no_delay(id)
 
@@ -186,6 +193,7 @@ func _on_peer_disconnected(id: int) -> void:
 		return
 	greeting.erase(id)
 	checking.erase(id)
+	guard.forget(id)
 	if not humans.has(id):
 		return
 	var info: Dictionary = humans[id]
@@ -271,7 +279,7 @@ func admit(id: int, nick: String, account: String) -> void:
 				humans[other]["name"] = unique_name(nick + " (mehmon)")
 				humans[other]["actor"].display_name = humans[other]["name"]
 	nick = unique_name(nick)
-	humans[id] = {"actor": actor, "name": nick, "team": actor.team, "slot": actor.slot, "last_fire": 0,
+	humans[id] = {"actor": actor, "name": nick, "team": actor.team, "slot": actor.slot,
 		"joined": Time.get_unix_time_from_system(), "account": account}
 	attach_actor(actor, id, nick)
 	print("Kirdi: %s%s -> %s, %d-o‘rin (%d o‘yinchi)" % [nick, " [hisob]" if not account.is_empty() else "",
@@ -326,6 +334,7 @@ func attach_actor(actor, id: int, nick: String) -> void:
 	actor.remote_peer = id
 	actor.display_name = nick
 	actor.velocity = Vector3.ZERO
+	guard.restart_move(id)
 	game.team_brains[actor.team].controlled[actor] = true
 	if actor.brain != null:
 		actor.brain.target = null
@@ -407,6 +416,7 @@ func send_loadout(actor, message := "", equip := -1) -> void:
 
 func server_step(delta: float) -> void:
 	server_clock += delta
+	guard.step(delta)
 	for id in greeting.keys():
 		greeting[id] -= delta
 		if greeting[id] <= 0.0:
@@ -609,6 +619,7 @@ func send_hurt(victim, from: Vector3) -> void:
 
 func send_push(victim, push: Vector3, kick: float) -> void:
 	if victim.remote_peer != 0:
+		guard.pushed(victim.remote_peer, push)
 		rpc_id(victim.remote_peer, "s_push", push, kick)
 
 
@@ -642,19 +653,32 @@ func sender_actor():
 	return human_of(multiplayer.get_remote_sender_id())
 
 
+## A seated human's reliable request within its rate (a flood disconnects it); null otherwise.
+func requester():
+	var actor = sender_actor()
+	if actor == null or not guard.allow_call(actor.remote_peer):
+		return null
+	return actor
+
+
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func c_state(values: PackedFloat32Array) -> void:
 	var actor = sender_actor() if role == Role.SERVER else null
-	if actor == null or values.size() < 13 or not actor.alive or not game.running:
+	if actor == null or not guard.allow_state(actor.remote_peer):
+		return
+	if values.size() < 13 or not actor.alive or not game.running:
 		return
 	for value in values:
 		if is_nan(value) or is_inf(value):
 			return
-	actor.position = Vector3(values[0], values[1], values[2])
+	var flags := int(values[8])
+	var where := Vector3(values[0], values[1], values[2])
+	if not guard.check_move(actor.remote_peer, actor, where, flags & F_CROUCH != 0):
+		return
+	actor.position = where
 	actor.rotation.y = values[3]
 	actor.pitch = clampf(values[4], -1.5, 1.5)
-	actor.velocity = Vector3(values[5], values[6], values[7])
-	var flags := int(values[8])
+	actor.velocity = Vector3(values[5], values[6], values[7]).limit_length(30.0)
 	actor.set_crouching(flags & F_CROUCH != 0)
 	actor.net_floor = flags & F_FLOOR != 0
 	actor.aiming = flags & F_AIM != 0
@@ -662,29 +686,26 @@ func c_state(values: PackedFloat32Array) -> void:
 	var weapon := int(values[9])
 	if weapon >= 0 and weapon <= Workshop.KNIFE_INDEX and actor.loadout.owns(weapon):
 		actor.weapon_index = weapon
-		if weapon != Workshop.KNIFE_INDEX and not Workshop.is_utility(weapon):
-			actor.magazines[weapon] = {"loaded": maxi(int(values[10]), 0), "reserve": maxi(int(values[11]), 0)}
-			actor.ammo = actor.magazines[weapon]
-	actor.reload_in = maxf(values[12], 0.0)
+		# Ammo is the server's own (net_guard): the client's count is not taken over.
+		guard.note_weapon(actor.remote_peer, actor, weapon, maxf(values[12], 0.0))
+	actor.reload_in = clampf(values[12], 0.0, 10.0)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func c_fire(index: int, starts: PackedVector3Array, directions: PackedVector3Array, muzzle: Vector3) -> void:
-	var actor = sender_actor() if role == Role.SERVER else null
-	if actor == null or not actor.alive or not game.running or starts.size() != directions.size():
+	var actor = requester() if role == Role.SERVER else null
+	if actor == null or not actor.alive or not game.running or starts.size() != directions.size() or starts.is_empty():
 		return
 	if index < 0 or index >= Workshop.FIRST_UTILITY or not actor.loadout.owns(index):
 		return
 	var weapon: Dictionary = Workshop.STOCK[index]
 	if starts.size() > int(weapon.get("drops", 1)):
 		return
-	# Fire rate guard (a little slack for jitter).
-	var info: Dictionary = humans[actor.remote_peer]
-	var now := Time.get_ticks_msec()
-	if now - int(info["last_fire"]) < int(float(weapon["interval"]) * 1000.0 * 0.6):
-		return
-	info["last_fire"] = now
-	if starts[0].distance_to(actor.position + Vector3.UP * 1.3) > 2.5:
+	for start in starts:
+		if start.distance_to(actor.position + Vector3.UP * 1.3) > 2.5:
+			return
+	# Rate, reload and a round in the server's magazine (net_guard).
+	if not guard.take_shot(actor.remote_peer, actor, index):
 		return
 	actor.weapon_index = index
 	for drop in range(starts.size()):
@@ -693,20 +714,17 @@ func c_fire(index: int, starts: PackedVector3Array, directions: PackedVector3Arr
 
 @rpc("any_peer", "call_remote", "reliable")
 func c_melee(origin: Vector3, direction: Vector3) -> void:
-	var actor = sender_actor() if role == Role.SERVER else null
+	var actor = requester() if role == Role.SERVER else null
 	if actor == null or not actor.alive or not game.running:
 		return
-	var info: Dictionary = humans[actor.remote_peer]
-	var now := Time.get_ticks_msec()
-	if now - int(info["last_fire"]) < 300 or origin.distance_to(actor.position + Vector3.UP * 1.3) > 2.0:
+	if origin.distance_to(actor.position + Vector3.UP * 1.3) > 2.0 or not guard.take_melee(actor.remote_peer):
 		return
-	info["last_fire"] = now
 	game.melee_hit(actor, origin, direction.normalized(), Workshop.KNIFE)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func c_throw(index: int, origin: Vector3, direction: Vector3, speed: float, lift: float) -> void:
-	var actor = sender_actor() if role == Role.SERVER else null
+	var actor = requester() if role == Role.SERVER else null
 	if actor == null or not actor.alive or not game.running or not actor.loadout.utilities.has(index):
 		return
 	if origin.distance_to(actor.position + Vector3.UP * 1.2) > 2.5:
@@ -721,7 +739,7 @@ func c_throw(index: int, origin: Vector3, direction: Vector3, speed: float, lift
 
 @rpc("any_peer", "call_remote", "reliable")
 func c_buy(index: int) -> void:
-	var actor = sender_actor() if role == Role.SERVER else null
+	var actor = requester() if role == Role.SERVER else null
 	if actor == null:
 		return
 	var message := "Ustaxona faqat raund davomida, bazada ishlaydi."
@@ -737,7 +755,7 @@ func c_buy(index: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func c_drop(index: int, throw_velocity: Vector3) -> void:
-	var actor = sender_actor() if role == Role.SERVER else null
+	var actor = requester() if role == Role.SERVER else null
 	if actor == null or not actor.alive or not game.running:
 		return
 	if index <= 0 or index == Workshop.KNIFE_INDEX or Workshop.is_utility(index) or not actor.loadout.owns(index):
@@ -749,7 +767,7 @@ func c_drop(index: int, throw_velocity: Vector3) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func c_use(fold_index: int) -> void:
-	var actor = sender_actor() if role == Role.SERVER else null
+	var actor = requester() if role == Role.SERVER else null
 	if actor == null or not actor.alive or not game.running:
 		return
 	if game.mode == game.Mode.CORE and game.core.can_use(actor):
@@ -835,6 +853,7 @@ func _on_lost() -> void:
 
 ## Back to offline play. `rebuild` returns to the title screen on a local copy of the map.
 func leave(rebuild := true) -> void:
+	outbox.clear()
 	if role == Role.CLIENT and peer != null:
 		peer.close()
 	if role == Role.CLIENT:
@@ -878,6 +897,7 @@ func s_match(info: Dictionary) -> void:
 func s_place(where: Vector3, yaw: float) -> void:
 	if role != Role.CLIENT or not is_instance_valid(game.player):
 		return
+	placed_count += 1
 	game.player.position = where
 	game.player.rotation.y = yaw
 	game.player.velocity = Vector3.ZERO
@@ -1131,34 +1151,63 @@ func s_throw(actor_slot: int, index: int, origin: Vector3, direction: Vector3, s
 
 # ---- client sending ---------------------------------------------------------------------
 
+## Test and debug lag (`-- --net-lag=150`, tests/net_smoke.gd): requests to the server leave this
+## many ms late; the state stream also gets up to `lag_jitter_ms` of random jitter. Everything stays
+## in order, as on the real connection (WebSocket runs over TCP): a late packet holds back the ones
+## behind it, so jitter arrives as bursts. 0 sends at once.
+## s_place received (comebacks and movement corrections; tests count them).
+var placed_count := 0
+var lag_ms := 0.0
+var lag_jitter_ms := 0.0
+var outbox: Array = []
+
+
+func to_server(method: String, args: Array, jitter := false) -> void:
+	if lag_ms <= 0.0:
+		callv("rpc_id", [1, method] + args)
+		return
+	var due := Time.get_ticks_msec() + lag_ms + (randf_range(-lag_jitter_ms, lag_jitter_ms) if jitter else 0.0)
+	if not outbox.is_empty():
+		due = maxf(due, outbox.back()[0])
+	outbox.append([due, method, args])
+
+
+func flush_outbox() -> void:
+	var now := Time.get_ticks_msec()
+	while not outbox.is_empty() and outbox[0][0] <= now:
+		var entry: Array = outbox.pop_front()
+		if joined:
+			callv("rpc_id", [1, entry[1]] + entry[2])
+
+
 func send_fire(index: int, starts: PackedVector3Array, directions: PackedVector3Array, muzzle: Vector3) -> void:
 	if joined:
-		rpc_id(1, "c_fire", index, starts, directions, muzzle)
+		to_server("c_fire", [index, starts, directions, muzzle])
 
 
 func send_melee(origin: Vector3, direction: Vector3) -> void:
 	if joined:
-		rpc_id(1, "c_melee", origin, direction)
+		to_server("c_melee", [origin, direction])
 
 
 func send_throw(index: int, origin: Vector3, direction: Vector3, speed: float, lift: float) -> void:
 	if joined:
-		rpc_id(1, "c_throw", index, origin, direction, speed, lift)
+		to_server("c_throw", [index, origin, direction, speed, lift])
 
 
 func send_buy(index: int) -> void:
 	if joined:
-		rpc_id(1, "c_buy", index)
+		to_server("c_buy", [index])
 
 
 func send_drop(index: int, throw_velocity: Vector3) -> void:
 	if joined:
-		rpc_id(1, "c_drop", index, throw_velocity)
+		to_server("c_drop", [index, throw_velocity])
 
 
 func send_use(fold_index: int) -> void:
 	if joined:
-		rpc_id(1, "c_use", fold_index)
+		to_server("c_use", [fold_index])
 
 
 func send_own_state() -> void:
@@ -1168,9 +1217,9 @@ func send_own_state() -> void:
 	var flags := (F_CROUCH if player.crouching else 0) | (F_FLOOR if player.is_on_floor() else 0) \
 		| (F_AIM if player.aiming else 0) | (F_USE if use_held else 0)
 	var ammo: Dictionary = player.ammo
-	rpc_id(1, "c_state", PackedFloat32Array([player.position.x, player.position.y, player.position.z, player.rotation.y,
+	to_server("c_state", [PackedFloat32Array([player.position.x, player.position.y, player.position.z, player.rotation.y,
 		player.pitch, player.velocity.x, player.velocity.y, player.velocity.z, flags, player.weapon_index,
-		ammo.get("loaded", 0), ammo.get("reserve", 0), player.reload_in]))
+		ammo.get("loaded", 0), ammo.get("reserve", 0), player.reload_in])], true)
 
 
 # ---- client interpolation -----------------------------------------------------------------
@@ -1180,6 +1229,7 @@ func client_step(delta: float) -> void:
 	if ping_in <= 0.0 and peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		ping_in = PING_RATE
 		rpc_id(1, "zc_ping", Time.get_ticks_msec())
+	flush_outbox()
 	if not joined:
 		return
 	send_in -= delta
@@ -1231,7 +1281,7 @@ func zc_ping(stamp: int) -> void:
 	if role != Role.SERVER:
 		return
 	var id := multiplayer.get_remote_sender_id()
-	if peer_open(id):
+	if peer_open(id) and guard.allow_call(id):
 		rpc_id(id, "zs_pong", stamp)
 
 

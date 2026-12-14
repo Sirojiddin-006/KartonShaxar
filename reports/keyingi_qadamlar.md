@@ -5,6 +5,10 @@
 > **Ochiq ishlar:**
 > - Foydalanuvchi qarori kerak: "Zichlash" himoya strategiyasi, Markaz rejimini otishma hal qilishi (o‘rta yo‘lakka pana yoki qisqaroq raund), buklashni pullik qilish va boshqa eski takliflar (pastda).
 > - ~~Yengil rejimdagi zinapoya qirralar~~: 2026-12-14 da F7 tugmasi bilan MSAA yoqish/o‘chirish qo‘shildi (`OYIN_REJASI.md`, "3-bosqich").
+> - ~~Onlayn himoya~~: 2026-12-14 da server harakat, o‘q, otish tezligi va so‘rovlar sonini tekshiradi (`OYIN_REJASI.md`, "4-bosqich"). Qolganlar:
+>   - devor orqasini ko‘rish (snapshotlarni ko‘rinish bo‘yicha kesish);
+>   - aimbot;
+>   - haqiqiy IP bo‘yicha ulanish chegarasi: nginx `limit_conn`, server o‘zgarishi, alohida rozilik kerak.
 > - Do‘kon: personajni sichqoncha bilan aylantirish, qurolni ko‘zdan kechirish animatsiyasi.
 > - Web versiya: shablonlarni o‘rnatish, shriftlarni o‘yinga qo‘shish, sinov (`OYIN_REJASI.md`, "Web versiya").
 > - Foydalanuvchi playtesti haqiqiy GPU da hali o‘tkazilmagan. Bot tarmog‘i uchun tungi o‘qitish rejada.

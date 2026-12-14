@@ -19,6 +19,26 @@ func _initialize() -> void:
 	call_deferred("run")
 
 
+## run_tests.sh passes --fixed-fps 60, under which Godot ignores max_fps and simulates as fast as it
+## can. The server measures movement and request rates in real time, so this client sleeps each frame
+## to run at real speed (60 simulated frames per real second).
+var paced_from := -1
+
+
+func _process(_delta: float) -> bool:
+	if paced_from < 0:
+		paced_from = Time.get_ticks_usec()
+	paced_frames += 1
+	var due := paced_from + paced_frames * 1000000 / 60
+	var now := Time.get_ticks_usec()
+	if due > now:
+		OS.delay_usec(due - now)
+	return false
+
+
+var paced_frames := 0
+
+
 func expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
@@ -63,8 +83,13 @@ func run() -> void:
 		await check_match()
 		await check_ping()
 		await check_buy_and_drop()
+		await check_honest_lag()
+		await check_impossible_moves()
+		await check_empty_magazine()
 		await check_fight()
 		check_status()
+		await check_pending_cap()
+		await check_flood()
 		check_leave()
 		await check_account()
 		await check_lan()
@@ -159,6 +184,149 @@ func check_buy_and_drop() -> void:
 		game.net.send_use(-1)
 		var back: bool = await wait_until(func(): return game.workshop.slots[Workshop.slot_for(rifle)] == rifle, 3.0)
 		expect(back, "could not pick the rifle up again")
+
+
+## An honest player 150 ms behind, with ±50 ms jitter and a one-second lag spike, sprinting and
+## jumping around the base, is never put back by the server's movement check.
+func check_honest_lag() -> void:
+	var net = game.net
+	var player = game.player
+	var before: int = net.placed_count
+	net.lag_ms = 150.0
+	net.lag_jitter_ms = 50.0
+	var turns := 0
+	Input.action_press("move_up")
+	Input.action_press("sprint")
+	for step in range(60 * 10):
+		await physics_frame
+		if step % 45 == 0:
+			player.rotation.y += 1.1
+			turns += 1
+		if step % 70 == 0:
+			Input.action_press("jump")
+		elif step % 70 == 3:
+			Input.action_release("jump")
+		if step == 60 * 6:
+			# A lag spike: nothing leaves for a second, then everything at once.
+			net.lag_ms = 1150.0
+		elif step == 60 * 7:
+			net.lag_ms = 150.0
+		if not player.alive or not game.running:
+			break
+	Input.action_release("move_up")
+	Input.action_release("sprint")
+	Input.action_release("jump")
+	await wait_until(func(): return net.outbox.is_empty(), 3.0)
+	net.lag_ms = 0.0
+	net.lag_jitter_ms = 0.0
+	await wait_until(func(): return false, 0.5)
+	expect(net.joined, "honest laggy player was disconnected")
+	expect(net.placed_count == before, "honest player behind 150 ms lag was put back %d times" % (net.placed_count - before))
+	print("honest lag run: %d turns, %d corrections, alive=%s" % [turns, net.placed_count - before, player.alive])
+
+
+## A teleport and a step into a wall are refused: the server puts the player back.
+func check_impossible_moves() -> void:
+	var net = game.net
+	var player = game.player
+	if not player.alive or not game.running:
+		return
+	await wait_until(func(): return false, 1.0)
+	var home: Vector3 = player.position
+	var before: int = net.placed_count
+	player.position = home + Vector3(0, 0, 40.0 if home.z < 0 else -40.0)
+	var put_back: bool = await wait_until(func(): return net.placed_count > before, 2.0)
+	expect(put_back and player.position.distance_to(home) < 3.0, "a 40 m teleport was accepted")
+	await wait_until(func(): return false, 1.2)
+	# Through a wall: a free spot on the far side of the nearest building, in walking range. The
+	# player's own physics is paused so the claim is sent as it is.
+	home = player.position
+	var space = player.get_world_3d().direct_space_state
+	var lift := Vector3.UP * 0.55
+	var beyond := Vector3.INF
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.4
+	probe.shape = ball
+	probe.collision_mask = 1
+	for turn in range(32):
+		var direction := Vector3.FORWARD.rotated(Vector3.UP, turn * TAU / 32.0)
+		var near: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(home + lift, home + lift + direction * 13.0, 1))
+		if near.is_empty():
+			continue
+		var reach: float = Vector3(near["position"] - home - lift).length()
+		var step := reach + 0.6
+		while step < 19.0 and beyond == Vector3.INF:
+			var spot: Vector3 = home + direction * step
+			probe.transform = Transform3D(Basis(), spot + lift)
+			var floor_hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(spot + lift, spot + Vector3.DOWN * 0.3, 1))
+			if space.intersect_shape(probe, 1).is_empty() and not floor_hit.is_empty():
+				beyond = spot
+			step += 0.5
+		if beyond != Vector3.INF:
+			break
+	expect(beyond != Vector3.INF, "no wall with a free far side near the player for the wall test")
+	if beyond == Vector3.INF:
+		return
+	before = net.placed_count
+	player.set_physics_process(false)
+	player.position = beyond
+	put_back = await wait_until(func(): return net.placed_count > before, 2.0)
+	player.set_physics_process(true)
+	expect(put_back and player.position.distance_to(home) < 3.0, "a step through a wall was accepted (%.1f m)" % beyond.distance_to(home))
+	await wait_until(func(): return false, 1.2)
+
+
+## Shots past the server's magazine are refused and the client's count is set back to the server's.
+func check_empty_magazine() -> void:
+	var net = game.net
+	var player = game.player
+	if not player.alive or not game.running:
+		return
+	var index: int = game.workshop.slots[Workshop.Slot.PISTOL]
+	if index < 0:
+		return
+	game.workshop.equip_slot(Workshop.Slot.PISTOL)
+	game.equip_active_weapon()
+	var item: Dictionary = Workshop.STOCK[index]
+	var eye: Vector3 = player.position + Vector3.UP * 1.3
+	for shot in range(int(item["capacity"]) + 3):
+		net.to_server("c_fire", [index, PackedVector3Array([eye]), PackedVector3Array([Vector3.UP]), eye])
+		await wait_until(func(): return false, float(item["interval"]) * 1.2)
+	var synced: bool = await wait_until(func(): return int(player.magazines.get(index, {}).get("loaded", -1)) == 0, 2.0)
+	expect(synced, "empty-magazine shots did not resync the client (loaded %s)" % [player.magazines.get(index, {})])
+	expect(net.joined, "an empty magazine alone should not disconnect")
+
+
+## Connections that never say hello are capped.
+func check_pending_cap() -> void:
+	var sockets: Array = []
+	for index in range(20):
+		var socket := WebSocketPeer.new()
+		socket.connect_to_url("ws://127.0.0.1:%d" % PORT)
+		sockets.append(socket)
+	var closed := 0
+	for tick in range(90):
+		await physics_frame
+		closed = 0
+		for socket in sockets:
+			socket.poll()
+			if socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
+				closed += 1
+	expect(closed >= 4, "only %d of 20 silent connections were refused" % closed)
+	for socket in sockets:
+		socket.close()
+
+
+## A client flooding requests is disconnected.
+func check_flood() -> void:
+	var net = game.net
+	if not net.joined:
+		return
+	for index in range(200):
+		net.to_server("c_buy", [999])
+	var dropped: bool = await wait_until(func(): return not net.joined, 4.0)
+	expect(dropped, "a flood of requests did not disconnect the client")
 
 
 func check_fight() -> void:
