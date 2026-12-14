@@ -6,6 +6,8 @@ extends RefCounted
 
 const VERSION := 2
 const CELL := 6.0
+## Ramp foot waypoints sit this far from a bridge's centre (FoldBridge.RAMP_FOOT 5.2 plus a step).
+const RAMP_FOOT_POINT := 5.6
 const NX := 15
 const NZ := 21
 const MID := 10
@@ -45,6 +47,9 @@ var site_goals: Array[PackedInt64Array] = []
 ## the post that keys it in its "post" field.
 var posts: Array[Dictionary] = []
 var revision := 0
+## Bridge ramp foot waypoint -> the cell point under that ramp (arena.route_to_waypoint skips the latter).
+var ramp_feet := {}
+var with_feet := false
 var problems: Array[String] = []
 var rng := RandomNumberGenerator.new()
 
@@ -55,11 +60,20 @@ func _init(map_seed: int) -> void:
 		attempt = index
 		generate(map_seed, index)
 		if validate():
+			add_ramp_feet()
 			return
 	used_fallback = true
 	attempt = 0
 	generate(FALLBACK_SEED, 0)
 	validate()
+	add_ramp_feet()
+
+
+## The ramp foot points join the graph only after validation: validating with them would pick a
+## different map for a few seeds than older builds (clients rebuild the map from the seed).
+func add_ramp_feet() -> void:
+	with_feet = true
+	build_graph()
 
 
 # ---- grid helpers ---------------------------------------------------------------
@@ -372,6 +386,7 @@ func make_signature() -> String:
 
 func build_graph() -> void:
 	waypoints = AStar3D.new()
+	ramp_feet.clear()
 	waypoints.reserve_space(NX * NZ + 64)
 	point_ids = PackedInt64Array()
 	point_ids.resize(NX * NZ)
@@ -403,10 +418,24 @@ func build_graph() -> void:
 		waypoints.add_point(top_a, center - axis * 2.08 + Vector3.UP * 2.12)
 		var top_b := waypoints.get_available_point_id()
 		waypoints.add_point(top_b, center + axis * 2.08 + Vector3.UP * 2.12)
-		waypoints.connect_points(point_at_cell(ends[0]), top_a)
-		waypoints.connect_points(point_at_cell(ends[1]), top_b)
+		# The ramps run past the end cells' centres (a bridge spans the border of two cells), so a cell's
+		# point lies on its ramp, 1.5 m up: from a side street it is a wall. Each ramp gets its own point
+		# on the ground just past its foot, and the climb goes cell -> foot -> deck.
+		var feet: Array[int] = [-1, -1]
+		for side in range(2 if with_feet else 0):
+			var foot := waypoints.get_available_point_id()
+			waypoints.add_point(foot, center + (world(ends[side]) - center).normalized() * RAMP_FOOT_POINT)
+			waypoints.connect_points(point_at_cell(ends[side]), foot)
+			waypoints.connect_points(foot, top_a if side == 0 else top_b)
+			ramp_feet[foot] = point_at_cell(ends[side])
+			feet[side] = foot
+		if not with_feet:
+			waypoints.connect_points(point_at_cell(ends[0]), top_a)
+			waypoints.connect_points(point_at_cell(ends[1]), top_b)
 		bridge["top_a"] = top_a
 		bridge["top_b"] = top_b
+		bridge["foot_a"] = feet[0]
+		bridge["foot_b"] = feet[1]
 	goals = [PackedInt64Array(), PackedInt64Array()]
 	for team in range(2):
 		var side := -1.0 if team == 0 else 1.0

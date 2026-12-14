@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-$HOME/.steam/steam/steamapps/common/Godot Engine/godot.x11.opt.tools.64}"
 status=0
-for test in ${@:-gameplay_smoke water_smoke bridge_smoke core_mode_smoke mapgen_smoke bot_smoke net_smoke}; do
+for test in ${@:-gameplay_smoke water_smoke bridge_smoke bridge_fold_smoke core_mode_smoke mapgen_smoke bot_smoke net_smoke}; do
 	[ -f "tests/$test.gd" ] || continue
 	output=$(timeout 600 "$GODOT" --headless --path . --fixed-fps 60 --script "res://tests/$test.gd" 2>&1)
 	code=$?

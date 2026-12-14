@@ -54,6 +54,12 @@ func play_series(matches: int, round_cap: int, network = null) -> Dictionary:
 				result["fold_fails"] += 1
 				var reason := str(data.get("reason", "?"))
 				result["fold_fail_reasons"][reason] = result["fold_fail_reasons"].get(reason, 0) + 1
+				if data.has("detail"):
+					var detail: Dictionary = data["detail"].duplicate()
+					detail["reason"] = reason
+					detail["mode"] = game.mode
+					detail["seed"] = game.match_seed
+					print("FOLD FAIL ", JSON.stringify(detail))
 			"post":
 				result["posts"] += 1
 			"respawn":

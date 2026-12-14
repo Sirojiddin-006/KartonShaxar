@@ -486,3 +486,44 @@ Faqat raundni qisqartirish raqibsiz yutishlarni ko‘paytirardi: zonani birinchi
 - Test: `gameplay_smoke.check_lonely_scoring`.
 
 **Ochiq savol.** Raundlarning ~80% i vaqt tugaganda ochko bilan hal bo‘ladi. Buni haqiqiy o‘yinda o‘ynab, his qilib ko‘rish kerak.
+
+## 2-bosqich: botlarning panel va ko‘prikda qotib qolishi (foydalanuvchi talabi, 2026-12-14)
+
+**Talab.** Buklash buyrug‘ini olgan botlar ko‘pincha 25 s ichida yetib bormay, `timeout` bilan qaytadi (oxirgi hisobot 7/149). Avval sababini o‘lchash, keyin tuzatish.
+
+**O‘lchov** (`bot_arena` endi har bir timeout tafsilotini `FOLD FAIL` qatorida yozadi: masofa, balandlik, qolgan yo‘l, bot qaysi harakatda qancha turgan). 33 ta timeout uch guruhga bo‘lindi:
+- **Ko‘prik ostida qotish, 20 ta.** Ko‘prik ikki qo‘shni katak chegarasida turadi, qiyaliklari esa katak markazidan o‘tib ketadi. Shuning uchun katakning yo‘l nuqtasi qiyalik ustiga tushadi (yerdan 1.5 m). Bot bu nuqtaga yon ko‘chadan kelsa, qiyalikning yon devoriga tiraladi. Yana ikkita kichik xato bor edi: `route_to_waypoint` yaqin maqsadga, ko‘prik ustidagisiga ham, to‘g‘ri chiziq bilan borardi; marshrutning birinchi nuqtasini tashlash qoidasi ham shunday qilardi.
+- **Yiqilgan bot buyrug‘i, 4 ta.** Bot yiqilsa, buklash buyrug‘i unda qolardi. `plan_folds` esa bitta buyruq ochiq turganda yangisini bermaydi: Suv yadrosida jamoa shu raundda boshqa panel buklamay qolardi.
+- **Juda uzoq topshiriq, 4 ta.** 78–114 m yo‘l 25 s ga sig‘masdi.
+
+**Bajarildi.**
+- **Ko‘prik qiyaligi etagi.** Har bir qiyalik etagiga yerda alohida yo‘l nuqtasi qo‘shildi (`street_layout.add_ramp_feet`, `ramp_feet`): katak → etak → ko‘prik usti. `arena.route_to_waypoint` qiyalik ostidagi katak nuqtasini tashlab o‘tadi, baland maqsadga to‘g‘ri chiziq bilan bormaydi.
+  - Etaklar xarita tekshiruvidan keyin qo‘shiladi, shuning uchun seed’dan chiqadigan xarita o‘zgarmaydi (1000 seed solishtirildi). Protokol o‘zgarmadi.
+- **Yiqilgan bot.** Bot yiqilganda buklash buyrug‘i bekor qilinadi (`game.knocked_out → finish_fold(actor, "fell")`), keyingi `plan_folds` uni boshqa botga beradi.
+- **Uzoq topshiriq.** 50 m dan uzoq buklash buyrug‘i berilmaydi (`FOLD_MAX_ROUTE`). Kutish vaqti yo‘l uzunligidan hisoblanadi: `max(25, yo‘l / 4 + 8)` s.
+- Testlar:
+  - yangi `tests/bridge_fold_smoke.gd`: 111866 xaritasida bot ko‘prikka har bir qo‘shni ko‘chadan kelib buklaydi; eski kodda 10 holatdan 2 tasida qotardi;
+  - `bridge_smoke.check_route_up`: ko‘prik ostidan yo‘l avval qiyalikka boradi;
+  - `gameplay_smoke.check_fold_jobs`: yiqilgan bot buyrug‘i bekor bo‘ladi, uzoq topshiriq berilmaydi.
+
+**Natija** (24 tadan match, daraja 2):
+
+| O‘lchov | Buklash | Xato | Timeout |
+|---|---|---|---|
+| Markaz, eski | 170 | 13 | 12 |
+| Markaz, yangi | 169 | 1 | 0 |
+| Suv yadrosi, eski | 154 | 23 | 21 |
+| Suv yadrosi, yangi | 158 | 1 | 0 |
+| Suv yadrosi, 2-to‘plam, eski | 129 | 30 | — |
+| Suv yadrosi, 2-to‘plam, yangi | 146 | 7 | 5 |
+
+- Yangi kodda jami 473 buklashdan 5 tasi timeout (1.1%).
+- Suv yadrosida hujum ulushi to‘plamdan to‘plamga keskin tebranadi:
+  - 1-to‘plam: eski 65%, yangi 49%;
+  - 2-to‘plam: eski 53%, yangi 61%.
+
+  Yo‘nalish bir xil emas, ya’ni bu xaritalar shovqini.
+
+**Qolganlar.**
+- Bir holatda bot panelga 3.4 m da to‘xtaydi, buklash chegarasi esa aynan 3.4 m: yo‘l nuqtasi panelning o‘zidan 3.0 m da, botni nuqtaga 0.67 m aniqlik bilan yetgan deb hisoblaydi. Chegarani ~3.8 m qilish mumkin.
+- 278165 xaritasidagi ko‘prik yonida yana ikki qotish bor, alohida tekshirish kerak.

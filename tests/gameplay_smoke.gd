@@ -51,6 +51,7 @@ func run() -> void:
 	check_wipe_sweep()
 	check_capture_respawn()
 	check_lonely_scoring()
+	check_fold_jobs()
 	check_bot_profiles()
 	await create_timer(0.35).timeout
 	print("Gameplay smoke test failures: ", failures)
@@ -714,6 +715,37 @@ func check_lonely_scoring() -> void:
 	var slow: float = game.capture_rate
 	expect(slow > 0.0 and is_equal_approx(slow, game.capture_rate_for(1, 0) * game.LONELY_RATE),
 		"The holder scores at the lonely rate while the opponents wait for their comeback")
+	game.set_running(false)
+	game.build_match(game.match_seed)
+
+
+## A fallen bot hands its fold job back to the team; far jobs are not handed out at all.
+func check_fold_jobs() -> void:
+	game.mode = game.Mode.CAPTURE
+	game.build_match(game.match_seed)
+	game.set_running(true)
+	var brain = game.team_brains[1]
+	var bot = game.actors.filter(func(actor): return actor.team == 1)[0]
+	expect(game.arena.panels.size() > 0, "The test map has panels")
+	var index := 0
+	var near: Vector3 = game.arena.layout.waypoints.get_point_position(game.arena.layout.gates[0]["approach"])
+	bot.position = Vector3(near.x, bot.position.y, near.z)
+	expect(brain.assign_fold(index, not brain.is_open(index), bot) and brain.fold_job(bot) == index, "A bot takes a fold job")
+	bot.alive = false
+	game.knocked_out(bot)
+	expect(brain.fold_job(bot) < 0, "A fallen bot's fold job is cancelled")
+	# Only one bot left standing: a panel further than FOLD_MAX_ROUTE from it gets no job.
+	var walker = game.actors.filter(func(actor): return actor.team == 1 and actor.alive and actor.brain != null)[0]
+	for actor in game.actors:
+		if actor.team == 1 and actor != walker:
+			actor.alive = false
+	var layout = game.arena.layout
+	for candidate in range(game.arena.panels.size()):
+		var gate: Dictionary = layout.gates[candidate]
+		var start: int = layout.nearest_point(walker.position)
+		if minf(layout.path_length(start, gate["approach"]), layout.path_length(start, gate["exit"])) > brain.FOLD_MAX_ROUTE:
+			expect(not brain.assign_fold(candidate, not brain.is_open(candidate)), "Fold jobs beyond FOLD_MAX_ROUTE are not handed out")
+			break
 	game.set_running(false)
 	game.build_match(game.match_seed)
 

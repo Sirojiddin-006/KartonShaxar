@@ -2094,6 +2094,8 @@ func knocked_out(actor) -> void:
 		var killer: Vector3 = actor.last_hit_from if actor.last_hit_from != Vector3.INF else actor.position
 		team_brains[actor.team].perception.teammate_down(actor.position, killer)
 		team_brains[1 - actor.team].perception.forget(actor)
+		# A fallen bot's fold job goes back to the team (plan_folds hands out one job at a time).
+		team_brains[actor.team].finish_fold(actor, "fell")
 		for other in actors:
 			if other.brain != null and other.brain.target == actor:
 				other.brain.target = null

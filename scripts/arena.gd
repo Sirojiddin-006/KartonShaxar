@@ -362,13 +362,26 @@ func route_to_waypoint(position_in_arena: Vector3, goal_id: int) -> PackedVector
 	var graph := layout.waypoints
 	var origin := Vector3(position_in_arena.x, 0, position_in_arena.z)
 	var goal := graph.get_point_position(goal_id)
-	if origin.distance_to(goal) < CELL * 1.5 and clear_segment(origin, goal):
+	# Straight there only on the ground: a raised goal (a bridge deck) is reached up its ramp, walking
+	# straight to it ends under the deck.
+	if goal.y < 0.5 and origin.distance_to(goal) < CELL * 1.5 and clear_segment(origin, goal):
 		return PackedVector3Array([goal])
 	var start := layout.nearest_point(origin)
 	var path := graph.get_point_path(start, goal_id)
 	# Skip the first point when we are already past it towards the second.
-	if path.size() > 1 and origin.distance_to(path[1]) < path[0].distance_to(path[1]):
+	# (never towards a raised point: the first point is the foot of its ramp).
+	if path.size() > 1 and path[1].y < 0.5 and origin.distance_to(path[1]) < path[0].distance_to(path[1]):
 		path.remove_at(0)
+	# A cell point next to a ramp foot lies on that ramp: walk to/from the foot instead.
+	var ids := graph.get_id_path(start, goal_id)
+	if ids.size() == path.size() + 1:
+		ids.remove_at(0)
+	if ids.size() == path.size():
+		for index in range(ids.size() - 2, -1, -1):
+			var beside: bool = (index + 1 < ids.size() and layout.ramp_feet.get(ids[index + 1], -1) == ids[index]) \
+				or (index > 0 and layout.ramp_feet.get(ids[index - 1], -1) == ids[index])
+			if beside:
+				path.remove_at(index)
 	return path
 
 

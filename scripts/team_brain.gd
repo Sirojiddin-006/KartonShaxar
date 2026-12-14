@@ -25,6 +25,12 @@ const GUARDS := 2
 ## A panel/bridge is worth a detour when toggling it changes a route by at least this many metres.
 const FOLD_GAIN := 12.0
 const FOLD_GIVE_UP := 25.0
+## Fold jobs further than this (route metres) are not handed out: the bot would arrive too late to matter.
+const FOLD_MAX_ROUTE := 50.0
+## Walking pace used to give a long fold job more time than FOLD_GIVE_UP (seconds = route / pace + margin).
+const FOLD_PACE := 4.0
+const FOLD_MARGIN := 8.0
+const FOLD_KEYS := ["fold", "fold_open", "fold_target", "fold_time", "fold_give_up", "fold_tick", "fold_acts", "fold_length"]
 const REGROUP_TIME := 5.0
 const REGROUP_RADIUS := 10.0
 const Throwable := preload("res://scripts/throwable.gd")
@@ -516,7 +522,7 @@ func sweep_centre() -> void:
 		if controlled.has(actor):
 			continue
 		var current: Dictionary = orders[actor]
-		for key in ["fold", "fold_open", "fold_target", "fold_time"]:
+		for key in FOLD_KEYS:
 			current.erase(key)
 		current["goal"] = layout.goals[team][actor.slot]
 		current["hold"] = true
@@ -568,7 +574,8 @@ func goal_for(actor) -> int:
 	if current.is_empty():
 		return game.bot_goal(actor)
 	if current.has("fold"):
-		if clock - float(current["fold_time"]) > FOLD_GIVE_UP:
+		note_fold_progress(actor, current)
+		if clock - float(current["fold_time"]) > float(current.get("fold_give_up", FOLD_GIVE_UP)):
 			finish_fold(actor, "timeout")
 		else:
 			return current["fold_target"]
@@ -724,7 +731,10 @@ func assign_fold(index: int, want_open: bool, chosen = null) -> bool:
 		var preferred: bool = orders[actor]["role"] in [Role.SUPPORT, Role.LURKER, Role.ROTATOR]
 		var start: int = layout.nearest_point(actor.position)
 		for target in targets:
-			var length: float = layout.path_length(start, target) * (1.0 if preferred else 1.6)
+			var route: float = layout.path_length(start, target)
+			if route > FOLD_MAX_ROUTE and chosen == null:
+				continue
+			var length: float = route * (1.0 if preferred else 1.6)
 			if length < best_length:
 				best_length = length
 				best_target = target
@@ -736,6 +746,9 @@ func assign_fold(index: int, want_open: bool, chosen = null) -> bool:
 	current["fold_open"] = want_open
 	current["fold_target"] = best_target
 	current["fold_time"] = clock
+	var route_length: float = layout.path_length(layout.nearest_point(best_actor.position), best_target)
+	current["fold_length"] = route_length
+	current["fold_give_up"] = maxf(FOLD_GIVE_UP, route_length / FOLD_PACE + FOLD_MARGIN)
 	return true
 
 
@@ -752,6 +765,42 @@ func fold_reach(actor, index: int) -> bool:
 	var bridge = arena.bridges[index - arena.panels.size()]
 	var top: Vector3 = bridge.position + Vector3.UP * bridge.HEIGHT
 	return Vector2(top.x - actor.position.x, top.z - actor.position.z).length() < 3.6 and absf(actor.position.y - top.y) < 1.4
+
+
+## Where a fold job is worked from: the panel's middle or the bridge's deck.
+func fold_point(index: int) -> Vector3:
+	var arena = game.arena
+	if index < arena.panels.size():
+		return arena.panels[index]["point"]
+	var bridge = arena.bridges[index - arena.panels.size()]
+	return bridge.position + Vector3.UP * bridge.HEIGHT
+
+
+## Diagnostics for bot_arena: seconds spent in each bot action and stuck while on a fold job.
+func note_fold_progress(actor, current: Dictionary) -> void:
+	var step: float = clock - float(current.get("fold_tick", clock))
+	current["fold_tick"] = clock
+	var acts: Dictionary = current.get("fold_acts", {})
+	var name: String = actor.brain.ACTION_NAMES[actor.brain.action] if actor.brain else "?"
+	if actor.stalled_for > 0.5:
+		name = "stuck"
+	acts[name] = float(acts.get(name, 0.0)) + step
+	current["fold_acts"] = acts
+
+
+## Why a fold job failed, for bot_arena's report.
+func fold_detail(actor, current: Dictionary) -> Dictionary:
+	var layout = game.arena.layout
+	var index: int = current["fold"]
+	var point := fold_point(index)
+	var target: int = current["fold_target"]
+	var target_spot: Vector3 = layout.waypoints.get_point_position(target)
+	return {"bridge": index >= game.arena.panels.size(), "alive": actor.alive,
+		"distance": Vector2(point.x - actor.position.x, point.z - actor.position.z).length(),
+		"height": actor.position.y - point.y,
+		"target_gap": Vector2(point.x - target_spot.x, point.z - target_spot.z).length(),
+		"left": layout.path_length(layout.nearest_point(actor.position), target),
+		"length": float(current.get("fold_length", -1.0)), "acts": current.get("fold_acts", {})}
 
 
 ## Called by the actor when it reaches its fold job.
@@ -771,8 +820,9 @@ func finish_fold(actor, result: String) -> void:
 	if not current.has("fold"):
 		return
 	if result in ["timeout", game.Arena.PANEL_BUSY, game.Arena.PANEL_LOCKED]:
-		game.log_event("fold_fail", {"actor": actor, "index": current["fold"], "reason": result})
-	for key in ["fold", "fold_open", "fold_target", "fold_time"]:
+		game.log_event("fold_fail", {"actor": actor, "index": current["fold"], "reason": result,
+			"detail": fold_detail(actor, current)})
+	for key in FOLD_KEYS:
 		current.erase(key)
 
 

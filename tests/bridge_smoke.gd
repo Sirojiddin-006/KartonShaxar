@@ -32,10 +32,22 @@ func run() -> void:
 		if game.arena.bridges.is_empty():
 			continue
 		checked += 1
+		check_route_up()
 		await check_crossing()
 	expect(checked >= 2, "At least two test seeds contain a bridge")
 	print("Bridge smoke test failures: ", failures)
 	quit(1 if failures else 0)
+
+
+## From the street under a bridge the way to its deck goes up a ramp, not straight under the deck.
+func check_route_up() -> void:
+	var arena = game.arena
+	var bridge = arena.bridges[0]
+	var top_a: int = arena.layout.bridges[0]["top_a"]
+	var deck: Vector3 = arena.layout.waypoints.get_point_position(top_a)
+	var below := Vector3(deck.x, 0, deck.z)
+	var route: PackedVector3Array = arena.route_to_waypoint(below, top_a)
+	expect(route.size() >= 2 and route[0].y < 0.5, "From under the deck the route climbs a ramp first (got %s)" % [route])
 
 
 func check_crossing() -> void:
